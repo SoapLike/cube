@@ -1,0 +1,3377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>큐브 수학 탐구 — 3D 군론 탐구 교구</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #dfe5ef;
+    --border-strong: #c5d0e2;
+    --text: #161e2b;
+    --text-muted: #5a677d;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --success-border: #86efac;
+    --warning: #b45309;
+    --warning-soft: #fffbeb;
+    --warning-border: #fde68a;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.11);
+    --radius: 13px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 1080px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 7px 9px 9px;
+    gap: 7px;
+  }
+
+  /* No-scroll 1-screen fit on laptops & lecture hall projectors */
+  @media (min-width: 720px) and (min-height: 620px) {
+    .app {
+      height: 100dvh;
+      overflow: hidden;
+    }
+  }
+
+  /* ── Ultra-Slim Top Header ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px 10px;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 40;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .brand-logo { width: 24px; height: 24px; flex-shrink: 0; }
+  @media (max-width: 460px) {
+    .brand span { font-size: 13.5px; }
+  }
+
+  .stage-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+  }
+
+  .nav-counter-btn {
+    height: 31px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+  .nav-counter-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .nav-counter-btn .caret { font-size: 10px; opacity: 0.7; }
+
+  .stage-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(336px, calc(100vw - 24px));
+    max-height: 74dvh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    padding: 6px;
+    display: none;
+    z-index: 60;
+  }
+  .stage-menu.open { display: block; }
+  .menu-item {
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .menu-item:hover { background: var(--surface-2); }
+  .menu-item.active { background: var(--primary-soft); color: var(--primary); }
+  .menu-item-sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+  .menu-badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .menu-badge.done { background: var(--success-soft); color: var(--success); }
+  .menu-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 6px 4px;
+  }
+  .menu-clear-btn {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.14s ease;
+  }
+  .menu-clear-btn:hover { background: var(--danger-soft); color: var(--danger); }
+  .menu-clear-btn.arming {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+
+  .top-actions { display: flex; align-items: center; gap: 5px; }
+
+  .icon-btn {
+    height: 31px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .icon-btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--border-strong); }
+  .icon-btn:active:not(:disabled) { transform: scale(0.97); }
+  .icon-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .icon-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .icon-btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .icon-btn.warn {
+    background: var(--warning-soft);
+    color: var(--warning);
+    border-color: var(--warning-border);
+  }
+  .icon-btn.warn:hover:not(:disabled) { background: #fef3c7; }
+  .icon-btn.success {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+  }
+  .icon-btn.success:hover:not(:disabled) { background: #047857; }
+
+  /* ── Main Stage Wrapper (Header + Goal Catalog ABOVE 3D Canvas) ── */
+  .stage-wrap {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 310px;
+    background: radial-gradient(circle at 50% 54%, #ffffff 0%, #eaf0f8 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .stage-header {
+    background: rgba(255, 255, 255, 0.95);
+    border-bottom: 1px solid var(--border);
+    padding: 7px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .stage-info {
+    flex: 1;
+    min-width: 170px;
+  }
+  .stage-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 2px;
+  }
+  .stage-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1.5px 7px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .stage-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .progress-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1.5px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+  }
+  .progress-pill.all-done {
+    background: var(--success-soft);
+    border-color: var(--success-border);
+    color: var(--success);
+  }
+  .stage-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  /* Horizontal Goal Discovery Catalog */
+  .goal-catalog {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .goal-catalog.hidden { display: none; }
+
+  .goal-tile {
+    position: relative;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 4px 6px 5px;
+    min-width: 78px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .goal-tile:hover {
+    border-color: var(--primary);
+    background: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+  }
+  .goal-tile.discovered {
+    background: var(--success-soft);
+    border-color: var(--success);
+  }
+  .goal-tile.just-found {
+    animation: goalPop 0.55s ease;
+  }
+  @keyframes goalPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(5, 150, 105, 0.25); }
+    100% { transform: scale(1); }
+  }
+
+  .goal-tile-status {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1;
+    color: #94a3b8;
+  }
+  .goal-tile.discovered .goal-tile-status { color: var(--success); }
+
+  .goal-tile canvas {
+    width: 52px;
+    height: 52px;
+    display: block;
+  }
+  .goal-catalog.single .goal-tile {
+    flex-direction: row;
+    gap: 8px;
+    padding: 4px 10px 4px 6px;
+    min-width: 140px;
+  }
+  .goal-catalog.single .goal-tile canvas {
+    width: 58px;
+    height: 58px;
+  }
+  .goal-tile-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+  .goal-catalog.single .goal-tile-text { align-items: flex-start; }
+  .goal-tile-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .goal-tile-sub {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 0.5px 5px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .goal-tile.discovered .goal-tile-sub.moves-tag {
+    color: var(--success);
+    background: rgba(255, 255, 255, 0.85);
+  }
+
+  /* Compact Mobile Header + 4-Tile Catalog (Zero Scroll Budget) */
+  @media (max-width: 720px) {
+    .stage-wrap { min-height: 330px; }
+    .stage-header {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 6px 8px;
+      gap: 5px;
+    }
+    .stage-title { font-size: 14px; }
+    .stage-desc { font-size: 11.5px; }
+    .goal-catalog {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 5px;
+      width: 100%;
+    }
+    .goal-catalog.single {
+      display: flex;
+      justify-content: flex-start;
+    }
+    .goal-tile {
+      min-width: 0;
+      padding: 3px 2px 3px;
+      gap: 1px;
+    }
+    .goal-tile canvas { width: 42px; height: 42px; }
+    .goal-catalog.single .goal-tile canvas { width: 46px; height: 46px; }
+    .goal-tile-label { font-size: 10px; }
+    .goal-tile-sub { font-size: 9px; padding: 0 4px; }
+  }
+
+  .canvas-holder {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 220px;
+    width: 100%;
+  }
+
+  #cubeCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  #cubeCanvas.dragging { cursor: grabbing; }
+  #cubeCanvas.select-mode { cursor: pointer; }
+
+  /* Non-blocking Toast Banner at TOP-CENTER (Zero Collision with Bottom Select Bar!) */
+  .toast-banner {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-14px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 22;
+    background: rgba(5, 150, 105, 0.96);
+    color: #fff;
+    border-radius: 12px;
+    padding: 6px 12px;
+    box-shadow: 0 8px 22px rgba(5, 150, 105, 0.28);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(100% - 18px);
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .toast-banner.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast-banner.info {
+    background: rgba(37, 99, 235, 0.95);
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.25);
+  }
+  .toast-text { font-size: 13px; font-weight: 800; }
+  .toast-btn {
+    border: 1px solid rgba(255,255,255,0.5);
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .toast-btn:hover { background: rgba(255,255,255,0.34); }
+  .toast-close-btn {
+    border: none;
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .toast-close-btn:hover { background: rgba(255,255,255,0.34); }
+
+  /* Piece Selection Presets (Bottom-Right) */
+  .select-bar {
+    position: absolute;
+    bottom: 45px;
+    right: 10px;
+    z-index: 18;
+    display: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    max-width: calc(100% - 20px);
+  }
+  .select-bar.open { display: flex; }
+  .select-chip-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    background: rgba(255,255,255,0.96);
+    border: 1.5px solid var(--primary);
+    border-radius: 10px;
+    padding: 4px 6px;
+    box-shadow: var(--shadow-md);
+  }
+  .chip-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3.5px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .chip-btn:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+  .select-tip {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    background: rgba(239, 246, 255, 0.96);
+    border: 1px solid #bfdbfe;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  /* Floating Viewport Controls */
+  .viewport-controls {
+    position: absolute;
+    bottom: 7px;
+    left: 9px;
+    right: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    pointer-events: none;
+    z-index: 16;
+  }
+  .pill-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+  .vp-btn {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(6px);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    transition: all 0.15s ease;
+  }
+  .vp-btn:hover { background: #fff; border-color: var(--primary); }
+  .vp-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .vp-btn.pulse {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    animation: pulseRing 1.7s infinite;
+  }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); }
+    70% { box-shadow: 0 0 0 7px rgba(37, 99, 235, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+  }
+
+  /* ── Formula & Clean Action Panel (2-Col Even on Mobile -> Zero Scroll!) ── */
+  .formula-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 9px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .formula-display-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .formula-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 4px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .formula-box-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .formula-math {
+    font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-word;
+    line-height: 1.3;
+    min-height: 22px;
+    max-height: 44px;
+    overflow-y: auto;
+  }
+  /* Large projector-friendly math font on wide screens */
+  @media (min-width: 900px) {
+    .formula-math {
+      font-size: 21px;
+      min-height: 28px;
+      max-height: 58px;
+    }
+  }
+  @media (max-width: 540px) {
+    .formula-math {
+      font-size: 14.5px;
+      min-height: 20px;
+      max-height: 38px;
+    }
+    .formula-box-header { font-size: 10px; }
+  }
+  .formula-math .empty {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    color: #94a3b8;
+  }
+  .formula-math sub { font-size: 0.68em; vertical-align: -0.22em; }
+  .formula-math sup { font-size: 0.68em; vertical-align: 0.32em; }
+  .formula-box.reduced { background: #f0f7ff; border-color: #bfdbfe; }
+  .formula-box.reduced .formula-math { color: #1e3a8a; }
+
+  .formula-action-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .exp-btn {
+    flex: 1;
+    height: 35px;
+    padding: 0 9px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.13s ease;
+    white-space: nowrap;
+  }
+  .exp-btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--primary); }
+  .exp-btn:active:not(:disabled) { transform: scale(0.97); }
+  .exp-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .exp-btn.repeat-btn { background: var(--primary-soft); color: var(--primary); border-color: #93c5fd; }
+  .exp-btn.repeat-btn:hover:not(:disabled) { background: #dbeafe; }
+  .exp-btn.reset-btn { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+  .exp-btn.reset-btn:hover:not(:disabled) { background: #fee2e2; }
+  .exp-btn.formula-toggle-btn {
+    flex: 0 0 auto;
+    padding: 0 11px;
+    display: none;
+  }
+  .exp-btn.formula-toggle-btn.visible { display: inline-flex; }
+  .exp-btn.formula-toggle-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  /* Collapsible 1-Line Formula Input Drawer (Stage 6 Only) */
+  .formula-drawer {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 2px;
+  }
+  .formula-drawer.open { display: flex; }
+  .formula-drawer-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .formula-input {
+    flex: 1;
+    min-width: 0;
+    height: 35px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 0 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+  .formula-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  .input-error {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--danger);
+    display: none;
+  }
+  .input-error.show { display: block; }
+
+  /* ── Bottom Move Deck (Unified L→U→D→F→B→R Spatial Order & Vertical Forward/Inverse Pairs) ── */
+  .move-deck {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 9px;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+
+  .move-grid { display: grid; gap: 6px; }
+  .move-grid.cols-2   { grid-template-columns: repeat(2, minmax(110px, 180px)); justify-content: center; }
+  .move-grid.cols-3   { grid-template-columns: repeat(3, minmax(94px, 165px)); justify-content: center; }
+  .move-grid.cols-2x2 { grid-template-columns: repeat(2, minmax(110px, 180px)); justify-content: center; }
+  .move-grid.cols-2x3 { grid-template-columns: repeat(3, minmax(94px, 175px)); justify-content: center; }
+  .move-grid.cols-2x6 { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+
+  @media (max-width: 580px) {
+    .move-grid.cols-2   { grid-template-columns: repeat(2, 1fr); }
+    .move-grid.cols-3   { grid-template-columns: repeat(3, 1fr); }
+    .move-grid.cols-2x2 { grid-template-columns: repeat(2, 1fr); }
+    .move-grid.cols-2x3 { grid-template-columns: repeat(3, 1fr); }
+    .move-grid.cols-2x6 { grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  }
+
+  .move-btn {
+    min-height: 46px;
+    padding: 4px 3px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-strong);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5px;
+    box-shadow: 0 2px 0 #cbd5e1;
+    transition: all 0.09s ease;
+    user-select: none;
+  }
+  .move-btn.inv-btn {
+    background: linear-gradient(180deg, #fafcff 0%, #f1f5f9 100%);
+  }
+  .move-btn:hover {
+    border-color: var(--primary);
+    background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+  }
+  .move-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 #cbd5e1;
+  }
+  .move-btn-top { display: flex; align-items: center; gap: 3.5px; }
+  .color-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, 0.28);
+    flex-shrink: 0;
+  }
+  .move-label {
+    font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .move-label sub { font-size: 0.65em; vertical-align: -0.2em; }
+  .move-label sup { font-size: 0.65em; vertical-align: 0.32em; }
+  .move-arrow { width: 21px; height: 15px; color: #475569; }
+
+  .move-grid.cols-2x6 .move-btn { min-height: 43px; padding: 3px 2px; }
+  .move-grid.cols-2x6 .move-label { font-size: 15px; }
+  .move-grid.cols-2x6 .move-arrow { width: 17px; height: 13px; }
+  .move-grid.cols-2x6 .color-dot { width: 8px; height: 8px; }
+
+  /* ── Modals (Goal Inspector & Kid-Friendly Help Guide) ── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 450px;
+    width: 100%;
+    padding: 17px 19px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.26);
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+  .modal-title {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .goal-modal-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 270px;
+    background: radial-gradient(circle at 50% 48%, #ffffff 0%, #eaf0f8 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 8px 0 10px;
+    overflow: hidden;
+  }
+  #bigGoalCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  #bigGoalCanvas.dragging { cursor: grabbing; }
+  .goal-modal-desc {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin: 0 0 8px;
+  }
+  .goal-modal-note {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border: 1px solid #bfdbfe;
+    border-radius: 9px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    display: none;
+  }
+  .goal-modal-note.show { display: block; }
+
+  .hint-box {
+    display: none;
+    background: var(--warning-soft);
+    border: 1.5px solid var(--warning-border);
+    border-radius: 10px;
+    padding: 8px 11px;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #78350f;
+  }
+  .hint-box.open { display: block; }
+
+  .discovered-box {
+    display: none;
+    background: var(--success-soft);
+    border: 1.5px solid var(--success-border);
+    border-radius: 10px;
+    padding: 8px 11px;
+    margin-bottom: 8px;
+  }
+  .discovered-box.show { display: block; }
+  .discovered-box-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .discovered-box-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--success);
+  }
+  .discovered-formula {
+    font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+    font-size: 17.5px;
+    font-weight: 800;
+    color: #064e3b;
+    word-break: break-word;
+  }
+  .discovered-formula sub { font-size: 0.68em; vertical-align: -0.22em; }
+  .discovered-formula sup { font-size: 0.68em; vertical-align: 0.32em; }
+
+  .goal-modal-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .goal-modal-left-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* Kid-Friendly Guide List */
+  .guide-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .guide-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .guide-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    font-size: 12px;
+    margin-bottom: 10px;
+    padding: 7px 9px;
+    background: #f8fafc;
+    border-radius: 8px;
+  }
+  .legend-chip { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--text); }
+  .shortcut-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 6px 9px;
+    margin-bottom: 10px;
+  }
+  .teacher-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Ultra-Slim Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+        <polygon points="16,2 29,9 16,16 3,9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+        <polygon points="3,9 16,16 16,30 3,23" fill="#d92b2b" stroke="#1e293b" stroke-width="1.6"/>
+        <polygon points="29,9 16,16 16,30 29,23" fill="#0051ba" stroke="#1e293b" stroke-width="1.6"/>
+      </svg>
+      <span>큐브 수학 탐구</span>
+    </div>
+
+    <div class="stage-nav">
+      <button class="icon-btn" id="prevStageBtn" title="이전 단계">◀</button>
+      <button class="nav-counter-btn" id="stageMenuBtn" aria-haspopup="true" aria-expanded="false">
+        <span id="navCounterText">1 / 6</span>
+        <span class="caret">▾</span>
+      </button>
+      <button class="icon-btn" id="nextStageBtn" title="다음 단계">▶</button>
+      <div class="stage-menu" id="stageMenu" role="menu"></div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="helpBtn" title="놀이 방법 보기">?</button>
+    </div>
+  </header>
+
+  <!-- 3D Viewport + Non-Overlapping Discovery Catalog Bar -->
+  <main class="stage-wrap" id="stageWrap">
+    <div class="stage-header">
+      <div class="stage-info">
+        <div class="stage-title-row">
+          <span class="stage-badge" id="stageBadge">1단계</span>
+          <span class="stage-title" id="stageTitle">가운데 두 번씩</span>
+          <span class="progress-pill" id="progressPill">발견 0 / 1</span>
+        </div>
+        <p class="stage-desc" id="stageDesc">가운데를 두 번씩 돌려 6면 X를 만들어 봐요!</p>
+      </div>
+      <div class="goal-catalog" id="goalCatalog"></div>
+    </div>
+
+    <div class="canvas-holder">
+      <canvas id="cubeCanvas"></canvas>
+
+      <!-- Non-blocking Toast Banner (Top-Center: Never Collides with Bottom Select Bar!) -->
+      <div class="toast-banner" id="toastBanner" role="status" aria-live="polite">
+        <span class="toast-text" id="toastText">🎉 발견했어요!</span>
+        <button class="toast-btn" id="toastResetBtn">↺ 초기화</button>
+        <button class="toast-btn" id="toastNextBtn">다음 단계 ▶</button>
+        <button class="toast-close-btn" id="toastCloseBtn" type="button" title="알림 닫기" aria-label="알림 닫기">✕</button>
+      </div>
+
+      <!-- Piece Selection Mode Presets (Bottom-Right) -->
+      <div class="select-bar" id="selectBar">
+        <span class="select-tip" id="selectTip">큐브 조각을 눌러 골라 볼 수 있어요</span>
+        <div class="select-chip-row">
+          <button class="chip-btn" data-preset="all">전체</button>
+          <button class="chip-btn" data-preset="center">센터만</button>
+          <button class="chip-btn" data-preset="edge">엣지만</button>
+          <button class="chip-btn" data-preset="corner">코너만</button>
+          <button class="chip-btn" data-preset="clear">선택 해제</button>
+        </div>
+      </div>
+
+      <!-- Floating Viewport Controls -->
+      <div class="viewport-controls">
+        <div class="pill-group">
+          <button class="vp-btn" id="frontViewBtn">🎯 정면 보기</button>
+          <button class="vp-btn" id="orbitBtn">🔄 둘러보기</button>
+        </div>
+        <div class="pill-group">
+          <button class="vp-btn" id="selectModeBtn">👁️ 관찰 조각 선택</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Formula Recorder & Clean Action Controls -->
+  <section class="formula-panel">
+    <div class="formula-display-grid">
+      <div class="formula-box">
+        <div class="formula-box-header">
+          <span>내가 누른 순서</span>
+          <span id="rawCountBadge">0번</span>
+        </div>
+        <div class="formula-math" id="rawFormulaDisplay"><span class="empty">아래 버튼을 눌러 봐요!</span></div>
+      </div>
+      <div class="formula-box reduced">
+        <div class="formula-box-header">
+          <span>짧게 줄이면</span>
+          <span id="reducedCountBadge">처음 모양</span>
+        </div>
+        <div class="formula-math" id="reducedFormulaDisplay"><span class="empty">처음 모양 (I)</span></div>
+      </div>
+    </div>
+
+    <div class="formula-action-row">
+      <button class="exp-btn repeat-btn" id="repeatBtn" disabled title="지금까지 누른 순서를 한 번 더 반복 (Space)">🔁 반복</button>
+      <button class="exp-btn" id="undoBtn" disabled title="방금 누른 것 취소 (Backspace)">↩ 취소</button>
+      <button class="exp-btn reset-btn" id="resetBtn" title="처음 모양으로 되돌리기 (Esc)">↺ 초기화</button>
+      <button class="exp-btn formula-toggle-btn" id="formulaToggleBtn" title="수식 직접 입력창 열기/닫기">⌨️ 수식 입력</button>
+    </div>
+
+    <!-- Collapsible 1-Line Formula Drawer (Stage 6 Only) -->
+    <div class="formula-drawer" id="formulaDrawer">
+      <div class="formula-drawer-row">
+        <input type="text" class="formula-input" id="formulaInput" placeholder="수식 입력 (예: (F2 R2)3, (R U R' U')3, F R F' R')" autocomplete="off" spellcheck="false" />
+        <button class="icon-btn primary" id="runFormulaBtn" style="height:35px;padding:0 14px;">실행</button>
+      </div>
+      <div class="input-error" id="inputError"></div>
+    </div>
+  </section>
+
+  <!-- Bottom Move Buttons -->
+  <section class="move-deck">
+    <div class="move-grid" id="moveGrid"></div>
+  </section>
+</div>
+
+<!-- Goal 3D Inspector Modal (With 1-Stage Hint & Replay My Formula) -->
+<div class="modal-backdrop" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+  <div class="modal-card">
+    <h2 class="modal-title" id="goalModalTitle">
+      <span id="goalModalTitleText">목표 모양</span>
+      <button class="icon-btn" id="closeGoalModalBtn" style="height:30px;padding:0 9px;">✕</button>
+    </h2>
+    <p class="goal-modal-desc" id="goalModalDesc"></p>
+    <div class="goal-modal-note" id="goalModalNote">
+      표시된 4개 조각만 서로 자리를 바꿔요! (내 큐브를 반투명으로 안 바꿔도 정답이 돼요.)
+    </div>
+
+    <div class="hint-box" id="goalHintBox"></div>
+
+    <div class="discovered-box" id="discoveredBox">
+      <div class="discovered-box-row">
+        <span class="discovered-box-title" id="discoveredBoxTitle">✓ 내가 찾은 방법</span>
+        <button class="icon-btn success" id="replayFormulaBtn" style="height:28px;padding:0 10px;font-size:12px;">▶ 다시 보기</button>
+      </div>
+      <div class="discovered-formula" id="discoveredFormula"></div>
+    </div>
+
+    <div class="goal-modal-stage">
+      <canvas id="bigGoalCanvas"></canvas>
+    </div>
+
+    <div class="goal-modal-actions">
+      <div class="goal-modal-left-actions">
+        <button class="icon-btn warn" id="goalHintBtn">💡 힌트</button>
+        <button class="icon-btn" id="goalSpinToggleBtn">⏸ 멈추기</button>
+      </div>
+      <button class="icon-btn primary" id="goalModalOkBtn" style="padding:0 18px;">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Short Kid-Friendly Help Modal (Opened via ? button only — No auto popup!) -->
+<div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+  <div class="modal-card">
+    <h2 class="modal-title" id="helpModalTitle">
+      <span>큐브 수학 탐구 놀이 방법</span>
+      <button class="icon-btn" id="closeHelpBtn" style="height:30px;padding:0 9px;">✕</button>
+    </h2>
+    <ul class="guide-list">
+      <li class="guide-item">
+        <span class="guide-num">1</span>
+        <div><strong>버튼을 눌러 무늬를 찾아요!</strong><br>위쪽 목표 그림을 누르면 크게 돌려볼 수 있고, <b>💡 힌트</b>도 볼 수 있어요.</div>
+      </li>
+      <li class="guide-item">
+        <span class="guide-num">2</span>
+        <div><strong>찾은 방법은 자동 저장돼요!</strong><br>초록색 체크(✓)가 된 그림을 누르면 <b>▶ 다시 보기</b>로 내 방법을 다시 돌려볼 수 있어요.</div>
+      </li>
+      <li class="guide-item">
+        <span class="guide-num">3</span>
+        <div><strong>반복 &amp; 관찰 조각 선택</strong><br><b>🔁 반복</b>을 계속 눌러 몇 번 만에 처음 모양으로 돌아오는지 세어 봐요! <b>👁️ 관찰 조각 선택</b>으로 원하는 조각만 볼 수도 있어요.</div>
+      </li>
+    </ul>
+    <div class="legend-row">
+      <span class="legend-chip"><span class="color-dot" style="background:#ffffff"></span>U 위(흰)</span>
+      <span class="legend-chip"><span class="color-dot" style="background:#ffd500"></span>D 아래(노)</span>
+      <span class="legend-chip"><span class="color-dot" style="background:#d92b2b"></span>F 앞(빨)</span>
+      <span class="legend-chip"><span class="color-dot" style="background:#ff6b00"></span>B 뒤(주)</span>
+      <span class="legend-chip"><span class="color-dot" style="background:#0051ba"></span>R 오른쪽(파)</span>
+      <span class="legend-chip"><span class="color-dot" style="background:#009e49"></span>L 왼쪽(초)</span>
+    </div>
+    <div class="shortcut-note">
+      ⌨️ <b>PC 단축키:</b> <code>Space</code> 반복 · <code>Backspace</code> 취소 · <code>Esc</code> 초기화
+    </div>
+    <div class="teacher-tools">
+      <span>🎨 선생님 · 책 삽화용</span>
+      <button class="icon-btn" id="pngBtn" type="button" title="현재 큐브를 2000×2000 투명 배경 PNG로 저장">📷 PNG 저장</button>
+    </div>
+    <button class="icon-btn primary" id="startExploreBtn" style="width:100%;height:38px;font-size:14px;">알겠어요!</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+   * 1. COLOR & GEOMETRY CONSTANTS (Right-Handed Standard Rubik's Cube)
+   * ===================================================================== */
+  const COLORS = {
+    U: '#FFFFFF',
+    D: '#FFD500',
+    F: '#D92B2B',
+    B: '#FF6B00',
+    R: '#0051BA',
+    L: '#009E49',
+  };
+
+  const FACE_BASIS = {
+    F: { r: [1, 0, 0],  d: [0, -1, 0], n: [0, 0, 1]  },
+    B: { r: [-1, 0, 0], d: [0, -1, 0], n: [0, 0, -1] },
+    R: { r: [0, 0, -1], d: [0, -1, 0], n: [1, 0, 0]  },
+    L: { r: [0, 0, 1],  d: [0, -1, 0], n: [-1, 0, 0] },
+    U: { r: [1, 0, 0],  d: [0, 0, 1],  n: [0, 1, 0]  },
+    D: { r: [1, 0, 0],  d: [0, 0, -1], n: [0, -1, 0] },
+  };
+
+  const MOVE_REF_COLOR = {
+    R: COLORS.R, Rs: COLORS.R, Ra: COLORS.R,
+    L: COLORS.L,
+    U: COLORS.U, Us: COLORS.U, Ua: COLORS.U,
+    D: COLORS.D,
+    F: COLORS.F, Fs: COLORS.F, Fa: COLORS.F,
+    B: COLORS.B,
+  };
+
+  const AUTO_RETURN_DELAY_MS = 5000;
+  const ORBIT_SECONDS_PER_REV = 6.5;
+  const STORAGE_CATALOG_KEY = 'rubiks_math_lab_catalog_v31';
+
+  /* =====================================================================
+   * 2. QUATERNION & 3D VECTOR MATH
+   * ===================================================================== */
+  function qNormalize(q) {
+    const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+    return [q[0]/l, q[1]/l, q[2]/l, q[3]/l];
+  }
+  function qMul(a, b) {
+    return [
+      a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3],
+      a[0]*b[1] + a[1]*b[0] + a[2]*b[3] - a[3]*b[2],
+      a[0]*b[2] - a[1]*b[3] + a[2]*b[0] + a[3]*b[1],
+      a[0]*b[3] + a[1]*b[2] - a[2]*b[1] + a[3]*b[0],
+    ];
+  }
+  function qFromAxisAngle(ax, ay, az, rad) {
+    const h = rad * 0.5;
+    const s = Math.sin(h);
+    return qNormalize([Math.cos(h), ax*s, ay*s, az*s]);
+  }
+  function qRotateVec(q, v) {
+    const [w, x, y, z] = q;
+    const [vx, vy, vz] = v;
+    const tx = 2 * (y * vz - z * vy);
+    const ty = 2 * (z * vx - x * vz);
+    const tz = 2 * (x * vy - y * vx);
+    return [
+      vx + w * tx + (y * tz - z * ty),
+      vy + w * ty + (z * tx - x * tz),
+      vz + w * tz + (x * ty - y * tx),
+    ];
+  }
+  function qDot(a, b) {
+    return a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
+  }
+  function qSlerp(a, b, t) {
+    let d = qDot(a, b);
+    let b2 = b;
+    if (d < 0) { d = -d; b2 = [-b[0], -b[1], -b[2], -b[3]]; }
+    if (d > 0.9995) {
+      return qNormalize([
+        a[0] + (b2[0]-a[0])*t,
+        a[1] + (b2[1]-a[1])*t,
+        a[2] + (b2[2]-a[2])*t,
+        a[3] + (b2[3]-a[3])*t,
+      ]);
+    }
+    const theta0 = Math.acos(Math.min(1, Math.max(-1, d)));
+    const theta = theta0 * t;
+    const sinTheta = Math.sin(theta);
+    const sinTheta0 = Math.sin(theta0);
+    const s0 = Math.cos(theta) - d * sinTheta / sinTheta0;
+    const s1 = sinTheta / sinTheta0;
+    return qNormalize([
+      s0*a[0] + s1*b2[0],
+      s0*a[1] + s1*b2[1],
+      s0*a[2] + s1*b2[2],
+      s0*a[3] + s1*b2[3],
+    ]);
+  }
+  function qAngleBetween(a, b) {
+    const d = Math.min(1, Math.abs(qDot(a, b)));
+    return 2 * Math.acos(d);
+  }
+
+  const DEFAULT_QUAT = qMul(
+    qFromAxisAngle(1, 0, 0, 24 * Math.PI / 180),
+    qFromAxisAngle(0, 1, 0, -34 * Math.PI / 180)
+  );
+
+  function rotVecInt(v, axis, steps) {
+    const s = ((steps % 4) + 4) % 4;
+    let [x, y, z] = v;
+    for (let i = 0; i < s; i++) {
+      if (axis === 'x') { const ny = -z, nz = y; y = ny; z = nz; }
+      else if (axis === 'y') { const nz = -x, nx = z; z = nz; x = nx; }
+      else { const nx = -y, ny = x; x = nx; y = ny; }
+    }
+    return [x, y, z];
+  }
+
+  function rotVecFloat(v, axis, rad) {
+    const c = Math.cos(rad), s = Math.sin(rad);
+    const [x, y, z] = v;
+    if (axis === 'x') return [x, y*c - z*s, y*s + z*c];
+    if (axis === 'y') return [z*s + x*c, y, z*c - x*s];
+    return [x*c - y*s, x*s + y*c, z];
+  }
+
+  /* =====================================================================
+   * 3. MOVE DEFINITIONS
+   * ===================================================================== */
+  function parseMoveToken(tok) {
+    let base = tok;
+    let mult = 1;
+    if (tok.endsWith("'")) { base = tok.slice(0, -1); mult = -1; }
+    else if (tok.endsWith('2')) { base = tok.slice(0, -1); mult = 2; }
+    return { base, mult };
+  }
+
+  function getMoveLayers(tok) {
+    const { base, mult } = parseMoveToken(tok);
+    switch (base) {
+      case 'R':  return [{ axis: 'x', layerVal: 1,  steps: -1 * mult }];
+      case 'L':  return [{ axis: 'x', layerVal: -1, steps:  1 * mult }];
+      case 'U':  return [{ axis: 'y', layerVal: 1,  steps: -1 * mult }];
+      case 'D':  return [{ axis: 'y', layerVal: -1, steps:  1 * mult }];
+      case 'F':  return [{ axis: 'z', layerVal: 1,  steps: -1 * mult }];
+      case 'B':  return [{ axis: 'z', layerVal: -1, steps:  1 * mult }];
+      case 'Rs': return [{ axis: 'x', layerVal: 0,  steps: -1 * mult }];
+      case 'Us': return [{ axis: 'y', layerVal: 0,  steps: -1 * mult }];
+      case 'Fs': return [{ axis: 'z', layerVal: 0,  steps: -1 * mult }];
+      case 'Ra': return [
+        { axis: 'x', layerVal: 1,  steps: -1 * mult },
+        { axis: 'x', layerVal: -1, steps:  1 * mult },
+      ];
+      case 'Ua': return [
+        { axis: 'y', layerVal: 1,  steps: -1 * mult },
+        { axis: 'y', layerVal: -1, steps:  1 * mult },
+      ];
+      case 'Fa': return [
+        { axis: 'z', layerVal: 1,  steps: -1 * mult },
+        { axis: 'z', layerVal: -1, steps:  1 * mult },
+      ];
+      default: return null;
+    }
+  }
+
+  function invertMoveToken(tok) {
+    const { base, mult } = parseMoveToken(tok);
+    if (mult === 2) return base + '2';
+    return mult === 1 ? base + "'" : base;
+  }
+
+  function formatMoveHTML(tok) {
+    const { base, mult } = parseMoveToken(tok);
+    let html = base[0];
+    if (base.length === 2) html += `<sub>${base[1]}</sub>`;
+    if (mult === 2) html += '<sup>2</sup>';
+    else if (mult === -1) html += "'";
+    return html;
+  }
+
+  /* =====================================================================
+   * 4. CUBE MODEL
+   * ===================================================================== */
+  function createSolvedCubies() {
+    const list = [];
+    let id = 0;
+    for (let x = -1; x <= 1; x++) {
+      for (let y = -1; y <= 1; y++) {
+        for (let z = -1; z <= 1; z++) {
+          if (x === 0 && y === 0 && z === 0) continue;
+          const absSum = Math.abs(x) + Math.abs(y) + Math.abs(z);
+          const type = absSum === 1 ? 'center' : (absSum === 2 ? 'edge' : 'corner');
+          const stickers = {};
+          if (y === 1)  stickers['0,1,0']  = 'U';
+          if (y === -1) stickers['0,-1,0'] = 'D';
+          if (z === 1)  stickers['0,0,1']  = 'F';
+          if (z === -1) stickers['0,0,-1'] = 'B';
+          if (x === 1)  stickers['1,0,0']  = 'R';
+          if (x === -1) stickers['-1,0,0'] = 'L';
+          list.push({
+            id: id++,
+            type,
+            home: [x, y, z],
+            initStickers: { ...stickers },
+            pos: [x, y, z],
+            stickers,
+          });
+        }
+      }
+    }
+    return list;
+  }
+
+  function applyMoveInstant(cubies, tok) {
+    const layers = getMoveLayers(tok);
+    if (!layers) return;
+    const axisIdx = { x: 0, y: 1, z: 2 };
+    for (const c of cubies) {
+      for (const l of layers) {
+        if (c.pos[axisIdx[l.axis]] === l.layerVal) {
+          c.pos = rotVecInt(c.pos, l.axis, l.steps);
+          const nextStickers = {};
+          for (const key in c.stickers) {
+            const n = key.split(',').map(Number);
+            const rn = rotVecInt(n, l.axis, l.steps);
+            nextStickers[rn.join(',')] = c.stickers[key];
+          }
+          c.stickers = nextStickers;
+          break;
+        }
+      }
+    }
+  }
+
+  function buildTargetCubies(seq) {
+    const cubies = createSolvedCubies();
+    if (seq) {
+      for (const tok of seq.split(/\s+/)) {
+        if (tok) applyMoveInstant(cubies, tok);
+      }
+    }
+    return cubies;
+  }
+
+  function getFaceGrid(cubies, face) {
+    const { r, d, n } = FACE_BASIS[face];
+    const nKey = n.join(',');
+    const posMap = new Map();
+    for (const c of cubies) posMap.set(c.pos.join(','), c.stickers);
+    const grid = [];
+    for (let row = -1; row <= 1; row++) {
+      const line = [];
+      for (let col = -1; col <= 1; col++) {
+        const px = n[0] + col * r[0] + row * d[0];
+        const py = n[1] + col * r[1] + row * d[1];
+        const pz = n[2] + col * r[2] + row * d[2];
+        const st = posMap.get(`${px},${py},${pz}`);
+        line.push(st ? st[nKey] : '?');
+      }
+      grid.push(line);
+    }
+    return grid;
+  }
+
+  function isCubieSolved(c) {
+    if (c.pos[0] !== c.home[0] || c.pos[1] !== c.home[1] || c.pos[2] !== c.home[2]) return false;
+    for (const k in c.initStickers) {
+      if (c.stickers[k] !== c.initStickers[k]) return false;
+    }
+    return true;
+  }
+
+  function isCubeCompletelySolved(cubies) {
+    for (const f of ['U','D','F','B','R','L']) {
+      const g = getFaceGrid(cubies, f);
+      const first = g[0][0];
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          if (g[r][c] !== first) return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  /* =====================================================================
+   * 5. SYMMETRY-INVARIANT CLASSIFIER & 6 STAGES (UNIFIED L→U→D→F→B→R ORDER)
+   * ===================================================================== */
+  function canonicalShapeCode(flat9) {
+    let m = [
+      [flat9[0], flat9[1], flat9[2]],
+      [flat9[3], flat9[4], flat9[5]],
+      [flat9[6], flat9[7], flat9[8]],
+    ];
+    let best = null;
+    for (let rot = 0; rot < 4; rot++) {
+      const variants = [m, m.map(row => [row[2], row[1], row[0]])];
+      for (const v of variants) {
+        const map = {};
+        let next = 0;
+        let code = '';
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const ch = v[r][c];
+            if (!(ch in map)) map[ch] = next++;
+            code += map[ch];
+          }
+        }
+        if (best === null || code < best) best = code;
+      }
+      m = [
+        [m[2][0], m[1][0], m[0][0]],
+        [m[2][1], m[1][1], m[0][1]],
+        [m[2][2], m[1][2], m[0][2]],
+      ];
+    }
+    return best;
+  }
+
+  const SHAPE_CODES = {
+    SOLID: canonicalShapeCode(['A','A','A','A','A','A','A','A','A']),
+    SPOT:  canonicalShapeCode(['A','A','A','A','B','A','A','A','A']),
+    X:     canonicalShapeCode(['A','B','A','B','A','B','A','B','A']),
+    PLUS:  canonicalShapeCode(['B','A','B','A','A','A','B','A','B']),
+    DIAG:  canonicalShapeCode(['A','B','B','B','A','B','B','B','A']),
+    Z:     canonicalShapeCode(['B','A','A','B','A','B','A','A','B']),
+    TWO_L: canonicalShapeCode(['B','F','F','B','U','F','B','B','F']),
+  };
+
+  function getFaceShape(cubies, face) {
+    const g = getFaceGrid(cubies, face);
+    const flat = [g[0][0],g[0][1],g[0][2],g[1][0],g[1][1],g[1][2],g[2][0],g[2][1],g[2][2]];
+    const code = canonicalShapeCode(flat);
+    for (const key in SHAPE_CODES) {
+      if (SHAPE_CODES[key] === code) return key;
+    }
+    return 'OTHER';
+  }
+
+  const OPPOSITE_PAIRS = [['U','D'], ['F','B'], ['R','L']];
+
+  function check4And2Opposite(cubies, shape4, shape2) {
+    const shapes = {};
+    for (const f of ['U','D','F','B','R','L']) shapes[f] = getFaceShape(cubies, f);
+    return OPPOSITE_PAIRS.some(([a, b]) => {
+      if (shapes[a] !== shape2 || shapes[b] !== shape2) return false;
+      const others = ['U','D','F','B','R','L'].filter(x => x !== a && x !== b);
+      return others.every(x => shapes[x] === shape4);
+    });
+  }
+
+  function checkAll6(cubies, shape) {
+    return ['U','D','F','B','R','L'].every(f => getFaceShape(cubies, f) === shape);
+  }
+
+  function checkExactTwo2Cycles(cubies, targetType) {
+    const displaced = [];
+    for (const c of cubies) {
+      if (c.type !== targetType) {
+        if (!isCubieSolved(c)) return false;
+      } else {
+        if (!isCubieSolved(c)) displaced.push(c);
+      }
+    }
+    if (displaced.length !== 4) return false;
+    const byHome = new Map();
+    for (const c of displaced) byHome.set(c.home.join(','), c);
+    for (const c of displaced) {
+      const hKey = c.home.join(',');
+      const pKey = c.pos.join(',');
+      if (hKey === pKey) return false;
+      const partner = byHome.get(pKey);
+      if (!partner || partner.pos.join(',') !== hKey) return false;
+    }
+    return true;
+  }
+
+  /* Unified Button Ordering Across ALL Stages:
+   * Horizontal order: L → U → D → F → B → R (R is ALWAYS rightmost, L is ALWAYS leftmost!)
+   * Vertical pairing: Row 1 = Forward, Row 2 = Inverse (') right underneath */
+  const STAGE_BUTTONS = {
+    sliceSq:   { colsClass: 'cols-3',   moves: ['Us2', 'Fs2', 'Rs2'] },
+    slice:     { colsClass: 'cols-2x3', moves: ['Us', 'Fs', 'Rs', "Us'", "Fs'", "Rs'"] },
+    twoSq:     { colsClass: 'cols-2',   moves: ['F2', 'R2'] },
+    antislice: { colsClass: 'cols-2x3', moves: ['Ua', 'Fa', 'Ra', "Ua'", "Fa'", "Ra'"] },
+    twoGen:    { colsClass: 'cols-2x2', moves: ['U', 'R', "U'", "R'"] },
+    sandbox:   { colsClass: 'cols-2x6', moves: ['L', 'U', 'D', 'F', 'B', 'R', "L'", "U'", "D'", "F'", "B'", "R'"] },
+  };
+
+  const STAGES = [
+    {
+      id: 1,
+      badge: '1단계',
+      title: '가운데 두 번씩',
+      desc: '가운데를 두 번씩 돌려 6면 X를 만들어 봐요!',
+      buttonSet: 'sliceSq',
+      sandbox: false,
+      goals: [
+        {
+          id: '6x',
+          label: '6면 X',
+          fullName: '6면 X 무늬',
+          desc: '여섯 면이 모두 X 모양이 되게 만들어 봐요!',
+          hint: '세 버튼을 한 번씩 다 눌러 봐요!',
+          targetSeq: 'Rs2 Fs2 Us2',
+          ghostDisplaced: false,
+          check: (cubies) => checkAll6(cubies, 'X'),
+        },
+      ],
+    },
+    {
+      id: 2,
+      badge: '2단계',
+      title: '가운데 돌리기',
+      desc: '가운데를 돌리며 무늬 3개를 모두 찾아 봐요!',
+      buttonSet: 'slice',
+      sandbox: false,
+      goals: [
+        {
+          id: '6spot',
+          label: '점 6개',
+          fullName: '점 6개 무늬',
+          desc: '여섯 면 모두 가운데 점만 다른 색이 되게 해 봐요!',
+          hint: '두 버튼을 번갈아 누르고 거꾸로 돌아와 봐요!',
+          targetSeq: "Rs Us Rs' Us'",
+          ghostDisplaced: false,
+          check: (cubies) => checkAll6(cubies, 'SPOT'),
+        },
+        {
+          id: '4spot',
+          label: '점 4개',
+          fullName: '점 4개 무늬',
+          desc: '두 면은 한 색, 네 면은 가운데 점 무늬를 만들어 봐요!',
+          hint: '하나를 두 번 누르고, 다른 하나를 갔다 와 봐요!',
+          targetSeq: "Us2 Rs Us2 Rs'",
+          ghostDisplaced: false,
+          check: (cubies) => check4And2Opposite(cubies, 'SPOT', 'SOLID'),
+        },
+        {
+          id: '4plus2x',
+          label: '+와 X',
+          fullName: '+와 X 무늬',
+          desc: '두 면은 X 모양, 네 면은 + 모양이 되게 만들어 봐요!',
+          hint: '6면 X 뒤에 점 4개 모양을 이어서 해 봐요!',
+          targetSeq: 'Rs2 Us Fs2 Us',
+          ghostDisplaced: false,
+          check: (cubies) => check4And2Opposite(cubies, 'PLUS', 'X'),
+        },
+      ],
+    },
+    {
+      id: 3,
+      badge: '3단계',
+      title: '두 번씩 휙휙',
+      desc: '두 버튼을 돌리며 엣지 4개만 서로 바꿔 봐요!',
+      buttonSet: 'twoSq',
+      sandbox: false,
+      goals: [
+        {
+          id: 'edge2pair',
+          label: '엣지 4개',
+          fullName: '엣지 4개 바꾸기',
+          desc: '표시된 엣지 4개만 서로 자리를 바꿔 봐요!',
+          hint: "두 버튼을 번갈아 누르고 '반복'을 눌러 봐요!",
+          targetSeq: 'F2 R2 F2 R2 F2 R2',
+          ghostDisplaced: true,
+          check: (cubies) => checkExactTwo2Cycles(cubies, 'edge'),
+        },
+      ],
+    },
+    {
+      id: 4,
+      badge: '4단계',
+      title: '양옆 반대로',
+      desc: '양옆을 반대로 돌리며 무늬 4개를 모두 찾아 봐요!',
+      buttonSet: 'antislice',
+      sandbox: false,
+      goals: [
+        {
+          id: '4diag',
+          label: '대각선',
+          fullName: '대각선 무늬',
+          desc: '두 면은 한 색, 네 면은 대각선 무늬를 만들어 봐요!',
+          hint: "두 버튼을 번갈아 누르고 '반복'을 눌러 봐요!",
+          targetSeq: 'Ra Fa Ra Fa Ra Fa',
+          ghostDisplaced: false,
+          check: (cubies) => check4And2Opposite(cubies, 'DIAG', 'SOLID'),
+        },
+        {
+          id: '4z',
+          label: 'Z 무늬',
+          fullName: 'Z 무늬',
+          desc: '두 면은 한 색, 네 면은 Z 모양을 만들어 봐요!',
+          hint: "대각선처럼 하다가 거꾸로(') 버튼도 섞어 봐요!",
+          targetSeq: "Ra Fa' Ra Fa Ra' Fa",
+          ghostDisplaced: false,
+          check: (cubies) => check4And2Opposite(cubies, 'Z', 'SOLID'),
+        },
+        {
+          id: '6_2l',
+          label: '2L 무늬',
+          fullName: '2L 무늬',
+          desc: '여섯 면 모두 L 두 개가 맞물린 모양을 만들어 봐요!',
+          hint: '세 가지 버튼을 골고루 네 번만 눌러 봐요!',
+          targetSeq: "Ra Fa Ua' Ra",
+          ghostDisplaced: false,
+          check: (cubies) => checkAll6(cubies, 'TWO_L'),
+        },
+        {
+          id: '4plus',
+          label: '+ 4개',
+          fullName: '+ 4개 무늬',
+          desc: '두 면은 한 색, 네 면은 + 모양이 되게 만들어 봐요!',
+          hint: '두 버튼으로 돌리다가 남은 버튼을 두 번 눌러 봐요!',
+          targetSeq: 'Ra Fa Ra2 Fa Ra Ua2',
+          ghostDisplaced: false,
+          check: (cubies) => check4And2Opposite(cubies, 'PLUS', 'SOLID'),
+        },
+      ],
+    },
+    {
+      id: 5,
+      badge: '5단계',
+      title: '위랑 오른쪽',
+      desc: 'U와 R만 돌려서 코너 4개만 서로 바꿔 봐요!',
+      buttonSet: 'twoGen',
+      sandbox: false,
+      goals: [
+        {
+          id: 'corner2pair',
+          label: '코너 4개',
+          fullName: '코너 4개 바꾸기',
+          desc: '표시된 코너 4개만 서로 자리를 바꿔 봐요!',
+          hint: "U랑 R로 갔다가 거꾸로 온 뒤 '반복'을 눌러 봐요!",
+          targetSeq: "R U R' U' R U R' U' R U R' U'",
+          ghostDisplaced: true,
+          check: (cubies) => checkExactTwo2Cycles(cubies, 'corner'),
+        },
+      ],
+    },
+    {
+      id: 6,
+      badge: '6단계',
+      title: '마음대로 놀기',
+      desc: '여섯 면을 마음대로 돌리며 나만의 규칙을 찾아 봐요!',
+      buttonSet: 'sandbox',
+      sandbox: true,
+      goals: [],
+    },
+  ];
+
+  // Precompute 3D models & Ghost highlights for all goals
+  const GOAL_MODELS = new Map();
+  for (const st of STAGES) {
+    for (const g of st.goals) {
+      const cubies = buildTargetCubies(g.targetSeq);
+      const highlightIds = new Set();
+      if (g.ghostDisplaced) {
+        for (const c of cubies) {
+          if (!isCubieSolved(c)) highlightIds.add(c.id);
+        }
+      }
+      GOAL_MODELS.set(`${st.id}:${g.id}`, { cubies, highlightIds });
+    }
+  }
+
+  /* =====================================================================
+   * 6. ALGEBRAIC REDUCER, ACCURATE ORDER DETECTOR & STAGE-6 PARSER
+   * ===================================================================== */
+  function reduceMoves(moves) {
+    const stack = [];
+    for (const m of moves) {
+      const { base, mult } = parseMoveToken(m);
+      const normM = ((mult % 4) + 4) % 4;
+      if (normM === 0) continue;
+      if (stack.length > 0 && stack[stack.length - 1].base === base) {
+        const sum = (stack[stack.length - 1].mult + normM) % 4;
+        if (sum === 0) stack.pop();
+        else stack[stack.length - 1].mult = sum;
+      } else {
+        stack.push({ base, mult: normM });
+      }
+    }
+    return stack.map(({ base, mult }) => {
+      if (mult === 1) return base;
+      if (mult === 2) return base + '2';
+      return base + "'";
+    });
+  }
+
+  function detectRepeatOrder(history, repeatUnit) {
+    const n = history.length;
+    if (n === 0) return null;
+    // 1. Check locked repeatUnit against ACTUAL executed history length (rapid-tap safe!)
+    if (repeatUnit && repeatUnit.length >= 1 && n >= repeatUnit.length * 2 && n % repeatUnit.length === 0) {
+      const L = repeatUnit.length;
+      const k = n / L;
+      let match = true;
+      for (let c = 0; c < k && match; c++) {
+        for (let j = 0; j < L; j++) {
+          if (history[c * L + j] !== repeatUnit[j]) { match = false; break; }
+        }
+      }
+      if (match) return k;
+    }
+    // 2. Check manual repeating period in executed history (catches manual repeats too!)
+    const maxL = Math.floor(n / 2);
+    for (let L = 1; L <= maxL; L++) {
+      if (n % L !== 0) continue;
+      const k = n / L;
+      let match = true;
+      for (let c = 1; c < k && match; c++) {
+        for (let j = 0; j < L; j++) {
+          if (history[c * L + j] !== history[j]) { match = false; break; }
+        }
+      }
+      if (match) return k;
+    }
+    return null;
+  }
+
+  function compressRepeatingBlocks(tokens) {
+    const n = tokens.length;
+    const out = [];
+    let i = 0;
+    while (i < n) {
+      let best = null;
+      const maxL = Math.floor((n - i) / 2);
+      for (let L = 2; L <= maxL; L++) {
+        let k = 1;
+        while (i + (k + 1) * L <= n) {
+          let match = true;
+          for (let j = 0; j < L; j++) {
+            if (tokens[i + k * L + j] !== tokens[i + j]) { match = false; break; }
+          }
+          if (!match) break;
+          k++;
+        }
+        if (k >= 2) {
+          const savings = L * (k - 1);
+          if (!best || savings > best.savings || (savings === best.savings && L < best.L)) {
+            best = { savings, L, k };
+          }
+        }
+      }
+      if (best) {
+        out.push({ type: 'GROUP', unit: tokens.slice(i, i + best.L), count: best.k });
+        i += best.L * best.k;
+      } else {
+        out.push({ type: 'TOK', tok: tokens[i] });
+        i += 1;
+      }
+    }
+    return out;
+  }
+
+  function formatCompressedHTML(items) {
+    return items.map((it) => {
+      if (it.type === 'TOK') return formatMoveHTML(it.tok);
+      const inner = it.unit.map(formatMoveHTML).join(' ');
+      return `(${inner})<sup>${it.count}</sup>`;
+    }).join(' ');
+  }
+
+  function buildAlgebraicReducedDisplay(history, repeatUnit, solvedNow) {
+    const fullReduced = reduceMoves(history);
+    if (history.length === 0) {
+      return { html: null, reducedLen: 0, isIdentity: true, reducedTokens: [] };
+    }
+
+    if (repeatUnit && repeatUnit.length >= 1 && history.length >= repeatUnit.length * 2 && history.length % repeatUnit.length === 0) {
+      const k = history.length / repeatUnit.length;
+      let exactMulti = true;
+      for (let c = 0; c < k && exactMulti; c++) {
+        for (let j = 0; j < repeatUnit.length; j++) {
+          if (history[c * repeatUnit.length + j] !== repeatUnit[j]) { exactMulti = false; break; }
+        }
+      }
+      if (exactMulti) {
+        const unitRed = reduceMoves(repeatUnit);
+        if (unitRed.length >= 2) {
+          const unitHTML = formatCompressedHTML(compressRepeatingBlocks(unitRed));
+          const powHTML = `(${unitHTML})<sup>${k}</sup>`;
+          if (fullReduced.length === 0) {
+            return { html: `${powHTML} = I`, reducedLen: 0, isIdentity: true, reducedTokens: fullReduced };
+          }
+          if (fullReduced.length < unitRed.length * k) {
+            const redHTML = formatCompressedHTML(compressRepeatingBlocks(fullReduced));
+            return {
+              html: `${powHTML} = ${redHTML}` + (solvedNow ? ' = I' : ''),
+              reducedLen: fullReduced.length,
+              isIdentity: solvedNow,
+              reducedTokens: fullReduced,
+            };
+          }
+          return {
+            html: powHTML + (solvedNow ? ' = I' : ''),
+            reducedLen: fullReduced.length,
+            isIdentity: solvedNow,
+            reducedTokens: fullReduced,
+          };
+        }
+      }
+    }
+
+    if (fullReduced.length === 0) {
+      return { html: '처음 모양 (I)', reducedLen: 0, isIdentity: true, reducedTokens: [] };
+    }
+
+    const compHTML = formatCompressedHTML(compressRepeatingBlocks(fullReduced));
+    return {
+      html: compHTML + (solvedNow ? ' = I' : ''),
+      reducedLen: fullReduced.length,
+      isIdentity: solvedNow,
+      reducedTokens: fullReduced,
+    };
+  }
+
+  function isMoveAllowedInStage(tok, allowedMovesSet) {
+    if (allowedMovesSet.has(tok)) return true;
+    const { base, mult } = parseMoveToken(tok);
+    if (mult === 2 && allowedMovesSet.has(base)) return true;
+    return false;
+  }
+
+  function parseFormulaString(rawInput, allowedMovesSet) {
+    let s = rawInput
+      .replace(/[’‘`´′]/g, "'")
+      .replace(/²/g, '2')
+      .replace(/³/g, '3')
+      .replace(/⁴/g, '4')
+      .replace(/⁵/g, '5')
+      .replace(/⁶/g, '6')
+      .replace(/−|–/g, '-')
+      .replace(/[·•*×]/g, ' ')
+      .trim();
+
+    if (!s) return { error: '돌릴 수식을 적어 주세요.' };
+
+    const tokens = [];
+    let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (ch === '(' || ch === ')') { tokens.push({ type: ch }); i++; continue; }
+      if (ch === '^' || /[0-9]/.test(ch)) {
+        if (tokens.length > 0 && tokens[tokens.length - 1].type === ')') {
+          if (ch === '^') i++;
+          let numStr = '';
+          while (i < s.length && /[0-9]/.test(s[i])) numStr += s[i++];
+          const n = parseInt(numStr, 10);
+          if (!n || n < 1 || n > 60) return { error: '괄호 뒤 숫자는 1~60 사이로 적어 주세요.' };
+          tokens.push({ type: 'REP', value: n });
+          continue;
+        }
+        return { error: `숫자 위치가 어색해요: "${ch}"` };
+      }
+      if (/[a-zA-Z]/.test(ch)) {
+        const face = ch.toUpperCase();
+        if (!'UDFBRL'.includes(face)) return { error: `쓸 수 없는 글자예요: "${ch}"` };
+        i++;
+        let sub = '';
+        if (i < s.length && s[i] === '_') i++;
+        if (i < s.length && (s[i] === 's' || s[i] === 'S' || s[i] === 'a' || s[i] === 'A')) {
+          sub = s[i].toLowerCase();
+          i++;
+          if (sub === 'a' && i < s.length && (s[i] === 's' || s[i] === 'S')) i++;
+        }
+        let mult = 1;
+        if (i < s.length && s[i] === "'") {
+          mult = -1; i++;
+        } else {
+          const saveI = i;
+          if (i < s.length && s[i] === '^') i++;
+          if (s.slice(i, i+2) === '-1') { mult = -1; i += 2; }
+          else if (i < s.length && /[1-4]/.test(s[i])) {
+            const d = parseInt(s[i], 10);
+            i++;
+            if (d === 2) mult = 2;
+            else if (d === 3) mult = -1;
+            else if (d === 4) mult = 0;
+          } else {
+            i = saveI;
+          }
+        }
+        const base = face + sub;
+        if (!getMoveLayers(base)) return { error: `없는 기호예요: "${base}"` };
+        if (mult === 0) continue;
+        const moveTok = mult === 1 ? base : (mult === 2 ? base + '2' : base + "'");
+        tokens.push({ type: 'MOVE', value: moveTok });
+        continue;
+      }
+      return { error: `알 수 없는 글자가 있어요: "${ch}"` };
+    }
+
+    const stack = [[]];
+    for (let idx = 0; idx < tokens.length; idx++) {
+      const t = tokens[idx];
+      if (t.type === 'MOVE') stack[stack.length - 1].push(t.value);
+      else if (t.type === '(') stack.push([]);
+      else if (t.type === ')') {
+        if (stack.length <= 1) return { error: '괄호 ) 짝이 맞지 않아요.' };
+        const group = stack.pop();
+        let rep = 1;
+        if (idx + 1 < tokens.length && tokens[idx + 1].type === 'REP') {
+          rep = tokens[idx + 1].value;
+          idx++;
+        }
+        const parent = stack[stack.length - 1];
+        for (let k = 0; k < rep; k++) parent.push(...group);
+      }
+    }
+    if (stack.length !== 1) return { error: '괄호 ( 를 닫아 주세요.' };
+
+    const expanded = stack[0];
+    if (expanded.length === 0) return { error: '돌릴 기호가 없어요.' };
+    if (expanded.length > 120) return { error: '한 번에 120번까지만 돌릴 수 있어요.' };
+
+    for (const m of expanded) {
+      if (!isMoveAllowedInStage(m, allowedMovesSet)) {
+        const pretty = m.replace('s', '_s').replace('a', '_a').replace('2', '²');
+        return { error: `여기서는 기본 6면(L, U, D, F, B, R)만 쓸 수 있어요. ("${pretty}" 불가)` };
+      }
+    }
+    return { moves: expanded };
+  }
+
+  /* =====================================================================
+   * 7. PERSISTENT DISCOVERY CATALOG & APPLICATION STATE
+   * ===================================================================== */
+  function loadCatalogFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_CATALOG_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object') return obj;
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function saveCatalogToStorage(catalog) {
+    try {
+      localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(catalog));
+    } catch (_) {}
+  }
+
+  const state = {
+    stageIndex: 0, // 0..5
+    catalog: loadCatalogFromStorage(), // { "stageId:goalId": { formulaHTML, reducedLen, moves } }
+    cubies: createSolvedCubies(),
+    history: [],
+    repeatUnit: null,
+    repeatCount: 1,
+    hasDiscoveredInRun: false,
+
+    // Camera & Auto-Return
+    quat: DEFAULT_QUAT.slice(),
+    orbiting: false,
+    orbitAccum: 0,
+    returningToFront: false,
+    returnStartQuat: null,
+    returnStartTime: 0,
+    returnDuration: 240,
+    lastViewInteractTime: performance.now(),
+
+    // Animation Queue
+    moveQueue: [],
+    activeAnim: null,
+
+    // Selection / Ghost Mode
+    selectMode: false,
+    selectedIds: new Set(),
+    lastHitPolys: [],
+
+    // Stage 6 Formula Drawer
+    formulaDrawerOpen: false,
+
+    // Inline 2-step Clear Confirm
+    clearArmed: false,
+    clearArmTimer: null,
+
+    // Goal Inspector Modal
+    goalModalOpen: false,
+    goalModalStageId: null,
+    goalModalGoal: null,
+    goalModalQuat: DEFAULT_QUAT.slice(),
+    goalModalSpin: true,
+  };
+
+  /* =====================================================================
+   * 8. SHARED 3D CANVAS RENDERER
+   * ===================================================================== */
+  const canvas = document.getElementById('cubeCanvas');
+  const ctx = canvas.getContext('2d');
+  const bigGoalCanvas = document.getElementById('bigGoalCanvas');
+  const bigGoalCtx = bigGoalCanvas.getContext('2d');
+
+  const CUBIE_FACE_DEFS = [
+    { n: [0, 1, 0],  u: [1, 0, 0],  v: [0, 0, 1]  }, // +Y (U)
+    { n: [0, -1, 0], u: [1, 0, 0],  v: [0, 0, -1] }, // -Y (D)
+    { n: [0, 0, 1],  u: [1, 0, 0],  v: [0, -1, 0] }, // +Z (F)
+    { n: [0, 0, -1], u: [-1, 0, 0], v: [0, -1, 0] }, // -Z (B)
+    { n: [1, 0, 0],  u: [0, 0, -1], v: [0, -1, 0] }, // +X (R)
+    { n: [-1, 0, 0], u: [0, 0, 1],  v: [0, -1, 0] }, // -X (L)
+  ];
+
+  function shadeHexColor(hex, factor) {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    const nr = Math.min(255, Math.max(0, Math.round(r * factor)));
+    const ng = Math.min(255, Math.max(0, Math.round(g * factor)));
+    const nb = Math.min(255, Math.max(0, Math.round(b * factor)));
+    return `rgb(${nr},${ng},${nb})`;
+  }
+
+  function drawRoundedQuad(c, pts, radiusRatio) {
+    c.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const pPrev = pts[(i + 3) % 4];
+      const pCurr = pts[i];
+      const pNext = pts[(i + 1) % 4];
+      const x1 = pCurr[0] + (pPrev[0] - pCurr[0]) * radiusRatio;
+      const y1 = pCurr[1] + (pPrev[1] - pCurr[1]) * radiusRatio;
+      const x2 = pCurr[0] + (pNext[0] - pCurr[0]) * radiusRatio;
+      const y2 = pCurr[1] + (pNext[1] - pCurr[1]) * radiusRatio;
+      if (i === 0) c.moveTo(x1, y1);
+      else c.lineTo(x1, y1);
+      c.quadraticCurveTo(pCurr[0], pCurr[1], x2, y2);
+    }
+    c.closePath();
+  }
+
+  function renderCubeStateToContext(targetCtx, width, height, cubies, quat, opts = {}) {
+    const {
+      selectedIds = null,
+      activeAnim = null,
+      animProgress = 0,
+      scaleFactor = 0.162,
+      collectHits = false,
+    } = opts;
+
+    targetCtx.clearRect(0, 0, width, height);
+
+    const minDim = Math.min(width, height);
+    const scale = minDim * scaleFactor;
+    const cx = width * 0.5;
+    const cy = height * 0.5;
+    const camDist = 9.5;
+    const halfBody = 0.472;
+    const halfSticker = 0.405;
+    const stickerLift = 0.006;
+
+    const hasHighlight = selectedIds && selectedIds.size > 0;
+    const axisIdx = { x: 0, y: 1, z: 2 };
+    const lx = -0.28, ly = 0.52, lz = 0.81;
+
+    const drawList = [];
+    const hitList = collectHits ? [] : null;
+
+    for (const cubie of cubies) {
+      const isSelected = !hasHighlight || selectedIds.has(cubie.id);
+
+      let animAxis = null;
+      let animRad = 0;
+      if (activeAnim) {
+        for (const l of activeAnim.layers) {
+          if (cubie.pos[axisIdx[l.axis]] === l.layerVal) {
+            animAxis = l.axis;
+            animRad = l.steps * (Math.PI / 2) * animProgress;
+            break;
+          }
+        }
+      }
+
+      const baseCenter = animAxis ? rotVecFloat(cubie.pos, animAxis, animRad) : cubie.pos;
+
+      for (const fd of CUBIE_FACE_DEFS) {
+        const nKey = fd.n.join(',');
+        const stickerCode = cubie.stickers[nKey] || null;
+
+        const wn = animAxis ? rotVecFloat(fd.n, animAxis, animRad) : fd.n;
+        const wu = animAxis ? rotVecFloat(fd.u, animAxis, animRad) : fd.u;
+        const wv = animAxis ? rotVecFloat(fd.v, animAxis, animRad) : fd.v;
+
+        const cn = qRotateVec(quat, wn);
+
+        const fcWorld = [
+          baseCenter[0] + wn[0] * halfBody,
+          baseCenter[1] + wn[1] * halfBody,
+          baseCenter[2] + wn[2] * halfBody,
+        ];
+        const fcCam = qRotateVec(quat, fcWorld);
+        const vx = -fcCam[0], vy = -fcCam[1], vz = camDist - fcCam[2];
+        if (cn[0]*vx + cn[1]*vy + cn[2]*vz <= 0) continue;
+
+        const corners = [[-1,-1], [1,-1], [1,1], [-1,1]];
+        const bodyPts = [];
+        let zSum = 0;
+        for (const [su, sv] of corners) {
+          const wp = [
+            fcWorld[0] + (wu[0]*su + wv[0]*sv) * halfBody,
+            fcWorld[1] + (wu[1]*su + wv[1]*sv) * halfBody,
+            fcWorld[2] + (wu[2]*su + wv[2]*sv) * halfBody,
+          ];
+          const cp = qRotateVec(quat, wp);
+          const persp = camDist / (camDist - cp[2]);
+          bodyPts.push([cx + cp[0] * scale * persp, cy - cp[1] * scale * persp]);
+          zSum += cp[2];
+        }
+        const avgZ = zSum * 0.25;
+
+        const ndotl = Math.max(0, cn[0]*lx + cn[1]*ly + cn[2]*lz);
+        const shade = 0.78 + 0.24 * ndotl;
+
+        let stickerPts = null;
+        if (stickerCode) {
+          stickerPts = [];
+          const scWorld = [
+            baseCenter[0] + wn[0] * (halfBody + stickerLift),
+            baseCenter[1] + wn[1] * (halfBody + stickerLift),
+            baseCenter[2] + wn[2] * (halfBody + stickerLift),
+          ];
+          for (const [su, sv] of corners) {
+            const wp = [
+              scWorld[0] + (wu[0]*su + wv[0]*sv) * halfSticker,
+              scWorld[1] + (wu[1]*su + wv[1]*sv) * halfSticker,
+              scWorld[2] + (wu[2]*su + wv[2]*sv) * halfSticker,
+            ];
+            const cp = qRotateVec(quat, wp);
+            const persp = camDist / (camDist - cp[2]);
+            stickerPts.push([cx + cp[0] * scale * persp, cy - cp[1] * scale * persp]);
+          }
+        }
+
+        drawList.push({ depth: avgZ, bodyPts, stickerPts, stickerCode, shade, isSelected });
+
+        if (collectHits && stickerCode) {
+          hitList.push({ cubieId: cubie.id, pts: bodyPts, depth: avgZ });
+        }
+      }
+    }
+
+    drawList.sort((a, b) => a.depth - b.depth);
+    const strokeW = Math.max(0.8, minDim * 0.0024);
+
+    for (const item of drawList) {
+      targetCtx.save();
+      if (!item.isSelected) {
+        targetCtx.globalAlpha = 0.14;
+        drawRoundedQuad(targetCtx, item.bodyPts, 0.10);
+        targetCtx.fillStyle = '#334155';
+        targetCtx.fill();
+        targetCtx.lineWidth = strokeW * 0.85;
+        targetCtx.strokeStyle = 'rgba(71, 85, 105, 0.55)';
+        targetCtx.stroke();
+
+        if (item.stickerPts) {
+          targetCtx.globalAlpha = 0.20;
+          drawRoundedQuad(targetCtx, item.stickerPts, 0.14);
+          targetCtx.fillStyle = COLORS[item.stickerCode];
+          targetCtx.fill();
+        }
+      } else {
+        drawRoundedQuad(targetCtx, item.bodyPts, 0.10);
+        targetCtx.fillStyle = shadeHexColor('#1c2029', 0.85 + 0.25 * (item.shade - 0.78) / 0.24);
+        targetCtx.fill();
+        targetCtx.lineWidth = strokeW;
+        targetCtx.strokeStyle = '#111827';
+        targetCtx.stroke();
+
+        if (item.stickerPts) {
+          drawRoundedQuad(targetCtx, item.stickerPts, 0.16);
+          targetCtx.fillStyle = shadeHexColor(COLORS[item.stickerCode], item.shade);
+          targetCtx.fill();
+          targetCtx.lineWidth = strokeW * 0.75;
+          targetCtx.strokeStyle = item.stickerCode === 'U' ? 'rgba(148,163,184,0.68)' : 'rgba(15,23,42,0.22)';
+          targetCtx.stroke();
+        }
+      }
+      targetCtx.restore();
+    }
+
+    if (collectHits) {
+      hitList.sort((a, b) => b.depth - a.depth);
+      return hitList;
+    }
+    return null;
+  }
+
+  function pointInQuad(px, py, pts) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i][0], yi = pts[i][1];
+      const xj = pts[j][0], yj = pts[j][1];
+      const intersect = ((yi > py) !== (yj > py)) &&
+        (px < (xj - xi) * (py - yi) / (yj - yi + 1e-9) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function syncCanvasResolution(el) {
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    if (el.width !== w || el.height !== h) {
+      el.width = w;
+      el.height = h;
+    }
+    return true;
+  }
+
+  /* =====================================================================
+   * 9. ANIMATION LOOP, QUEUE, 6.5s ORBIT & 5s AUTO-RETURN
+   * ===================================================================== */
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function isAtFrontView() {
+    return qAngleBetween(state.quat, DEFAULT_QUAT) < 0.07;
+  }
+
+  function triggerReturnToFront() {
+    state.orbiting = false;
+    state.orbitAccum = 0;
+    updateOrbitButtonUI();
+    if (isAtFrontView()) {
+      state.quat = DEFAULT_QUAT.slice();
+      state.returningToFront = false;
+      updateFrontButtonUI();
+      return;
+    }
+    state.returningToFront = true;
+    state.returnStartQuat = state.quat.slice();
+    state.returnStartTime = performance.now();
+  }
+
+  function getEffectivePlannedHistory() {
+    const res = state.history.slice();
+    if (state.activeAnim && state.activeAnim.recordHistory) res.push(state.activeAnim.tok);
+    for (const item of state.moveQueue) {
+      if (item.recordHistory) res.push(item.tok);
+    }
+    return res;
+  }
+
+  function enqueueMoves(moves, recordHistory = true, opts = {}) {
+    if (!moves || moves.length === 0) return;
+    const isReplay = Boolean(opts.isReplay);
+    if (!isAtFrontView() || state.orbiting) triggerReturnToFront();
+    const fast = moves.length >= 6 || state.moveQueue.length >= 3;
+    for (const tok of moves) {
+      state.moveQueue.push({ tok, recordHistory, fast, isReplay });
+    }
+    updateActionButtonsUI();
+  }
+
+  function startNextQueuedMove(now) {
+    if (state.returningToFront || state.activeAnim || state.moveQueue.length === 0) return;
+    const item = state.moveQueue.shift();
+    const layers = getMoveLayers(item.tok);
+    if (!layers) return;
+    const isDouble = item.tok.endsWith('2');
+    const baseDur = item.fast ? (isDouble ? 155 : 115) : (isDouble ? 230 : 160);
+    state.activeAnim = {
+      tok: item.tok,
+      layers,
+      recordHistory: item.recordHistory,
+      isReplay: Boolean(item.isReplay),
+      startTime: now,
+      duration: baseDur,
+    };
+  }
+
+  function finishActiveMove() {
+    const anim = state.activeAnim;
+    state.activeAnim = null;
+    applyMoveInstant(state.cubies, anim.tok);
+    if (anim.recordHistory) {
+      state.history.push(anim.tok);
+    }
+    updateFormulaUI();
+    // During Replay (▶ 다시 보기), suppress intermediate goal flashes until replay finishes!
+    const hasMoreReplay = anim.isReplay && state.moveQueue.some(q => q.isReplay);
+    if (!hasMoreReplay) {
+      checkStageGoals();
+    }
+  }
+
+  let pointerDown = false;
+  let bigGoalPointerDown = false;
+  let lastFrameTime = performance.now();
+
+  function tick(now) {
+    const dt = Math.min(50, now - lastFrameTime);
+    lastFrameTime = now;
+
+    // 1. Calm 360° Orbit (~6.5s/rev)
+    if (state.orbiting) {
+      const stepRad = (dt / 1000) * (Math.PI * 2 / ORBIT_SECONDS_PER_REV);
+      state.orbitAccum += stepRad;
+      const rot = qFromAxisAngle(0, 1, 0, stepRad);
+      state.quat = qNormalize(qMul(state.quat, rot));
+      if (state.orbitAccum >= Math.PI * 2) {
+        state.orbiting = false;
+        state.orbitAccum = 0;
+        triggerReturnToFront();
+      }
+      updateOrbitButtonUI();
+      updateFrontButtonUI();
+    }
+
+    // 2. 5-Second Auto-Return to Front View
+    if (
+      !pointerDown &&
+      !state.orbiting &&
+      !state.returningToFront &&
+      !state.selectMode &&
+      !state.activeAnim &&
+      state.moveQueue.length === 0 &&
+      !isAtFrontView()
+    ) {
+      if (now - state.lastViewInteractTime >= AUTO_RETURN_DELAY_MS) {
+        triggerReturnToFront();
+      }
+    }
+
+    // 3. Smooth Return to Front View
+    if (state.returningToFront) {
+      const t = Math.min(1, (now - state.returnStartTime) / state.returnDuration);
+      state.quat = qSlerp(state.returnStartQuat, DEFAULT_QUAT, easeInOutCubic(t));
+      if (t >= 1) {
+        state.quat = DEFAULT_QUAT.slice();
+        state.returningToFront = false;
+      }
+      updateFrontButtonUI();
+    }
+
+    // 4. Move Animation Queue
+    if (!state.activeAnim && !state.returningToFront && state.moveQueue.length > 0) {
+      startNextQueuedMove(now);
+    }
+
+    let animProgress = 0;
+    if (state.activeAnim) {
+      const rawT = Math.min(1, (now - state.activeAnim.startTime) / state.activeAnim.duration);
+      animProgress = easeInOutCubic(rawT);
+      if (rawT >= 1) {
+        finishActiveMove();
+        animProgress = 0;
+      }
+    }
+
+    // 5. Render Main 3D Cube
+    if (syncCanvasResolution(canvas)) {
+      const hits = renderCubeStateToContext(ctx, canvas.width, canvas.height, state.cubies, state.quat, {
+        selectedIds: state.selectedIds,
+        activeAnim: state.activeAnim,
+        animProgress,
+        scaleFactor: 0.162,
+        collectHits: !state.activeAnim,
+      });
+      if (hits) state.lastHitPolys = hits;
+    }
+
+    // 6. Render Expanded Goal Inspector Modal Cube
+    if (state.goalModalOpen && state.goalModalGoal) {
+      const model = GOAL_MODELS.get(`${state.goalModalStageId}:${state.goalModalGoal.id}`);
+      if (model) {
+        if (state.goalModalSpin && !bigGoalPointerDown) {
+          const stepRad = (dt / 1000) * (Math.PI * 2 / ORBIT_SECONDS_PER_REV);
+          const rot = qFromAxisAngle(0, 1, 0, stepRad);
+          state.goalModalQuat = qNormalize(qMul(state.goalModalQuat, rot));
+        }
+        if (syncCanvasResolution(bigGoalCanvas)) {
+          renderCubeStateToContext(bigGoalCtx, bigGoalCanvas.width, bigGoalCanvas.height, model.cubies, state.goalModalQuat, {
+            selectedIds: model.highlightIds,
+            scaleFactor: 0.166,
+            collectHits: false,
+          });
+        }
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  /* =====================================================================
+   * 10. POINTER INTERACTION
+   * ===================================================================== */
+  let pointerMoved = false;
+  let downX = 0, downY = 0, lastX = 0, lastY = 0;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointerDown = true;
+    pointerMoved = false;
+    downX = lastX = e.clientX;
+    downY = lastY = e.clientY;
+    state.lastViewInteractTime = performance.now();
+    if (state.orbiting) {
+      state.orbiting = false;
+      state.orbitAccum = 0;
+      updateOrbitButtonUI();
+    }
+    state.returningToFront = false;
+    canvas.classList.add('dragging');
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pointerDown) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) pointerMoved = true;
+    if (pointerMoved) {
+      const sens = 0.0082;
+      const qY = qFromAxisAngle(0, 1, 0, dx * sens);
+      const qX = qFromAxisAngle(1, 0, 0, dy * sens);
+      state.quat = qNormalize(qMul(qMul(qX, qY), state.quat));
+      state.lastViewInteractTime = performance.now();
+      updateFrontButtonUI();
+    }
+  });
+
+  function endMainPointer(e) {
+    if (!pointerDown) return;
+    pointerDown = false;
+    canvas.classList.remove('dragging');
+    state.lastViewInteractTime = performance.now();
+    if (!pointerMoved && state.selectMode) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = canvas.width / rect.width;
+      const px = (e.clientX - rect.left) * dpr;
+      const py = (e.clientY - rect.top) * dpr;
+      for (const poly of state.lastHitPolys) {
+        if (pointInQuad(px, py, poly.pts)) {
+          if (state.selectedIds.has(poly.cubieId)) state.selectedIds.delete(poly.cubieId);
+          else state.selectedIds.add(poly.cubieId);
+          updateSelectTipUI();
+          break;
+        }
+      }
+    }
+  }
+  canvas.addEventListener('pointerup', endMainPointer);
+  canvas.addEventListener('pointercancel', endMainPointer);
+
+  // Drag inside Goal Inspector Modal
+  let gLastX = 0, gLastY = 0;
+  bigGoalCanvas.addEventListener('pointerdown', (e) => {
+    bigGoalCanvas.setPointerCapture(e.pointerId);
+    bigGoalPointerDown = true;
+    gLastX = e.clientX;
+    gLastY = e.clientY;
+    bigGoalCanvas.classList.add('dragging');
+  });
+  bigGoalCanvas.addEventListener('pointermove', (e) => {
+    if (!bigGoalPointerDown) return;
+    const dx = e.clientX - gLastX;
+    const dy = e.clientY - gLastY;
+    gLastX = e.clientX;
+    gLastY = e.clientY;
+    const sens = 0.0085;
+    const qY = qFromAxisAngle(0, 1, 0, dx * sens);
+    const qX = qFromAxisAngle(1, 0, 0, dy * sens);
+    state.goalModalQuat = qNormalize(qMul(qMul(qX, qY), state.goalModalQuat));
+  });
+  function endGoalPointer() {
+    bigGoalPointerDown = false;
+    bigGoalCanvas.classList.remove('dragging');
+  }
+  bigGoalCanvas.addEventListener('pointerup', endGoalPointer);
+  bigGoalCanvas.addEventListener('pointercancel', endGoalPointer);
+
+  /* =====================================================================
+   * 11. SVG DIRECTIONAL ARROW ICONS FOR MOVE BUTTONS
+   * ===================================================================== */
+  function moveArrowSVG(tok) {
+    const { base, mult } = parseMoveToken(tok);
+    const up = `<path d="M12 15V3M7 7l5-4 5 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const down = `<path d="M12 3v12M7 11l5 4 5-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const vert2 = `<path d="M12 2v14M8 5.5L12 2l4 3.5M8 12.5L12 16l4-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const left = `<path d="M19 9H5M9 5L5 9l4 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const right = `<path d="M5 9h14M15 5l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const horiz2 = `<path d="M4 9h16M7.5 5.5L4 9l3.5 3.5M16.5 5.5L20 9l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const cw = `<path d="M17.5 9A5.5 5.5 0 1 1 14 3.9M14 2v3.5h3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const ccw = `<path d="M6.5 9A5.5 5.5 0 1 0 10 3.9M10 2v3.5H6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const rot180 = `<path d="M6 7.5A6 6 0 0 1 18 7.5M18 10.5A6 6 0 0 1 6 10.5M16 4.5l2 3-3 .5M8 13.5l-2-3 3-.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const antiV = `<path d="M7 3v12M4.5 12L7 15l2.5-3M17 15V3M14.5 6L17 3l2.5 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const antiVRev = `<path d="M7 15V3M4.5 6L7 3l2.5 3M17 3v12M14.5 12L17 15l2.5-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const antiH = `<path d="M19 5.5H5M8 3L5 5.5 8 8M5 12.5h14M16 10l3 2.5-3 2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const antiHRev = `<path d="M5 5.5h14M16 3l3 2.5-3 2.5M19 12.5H5M8 10l-3 2.5L8 15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const antiF = `<path d="M3.1 10.8 A3.6 3.6 0 1 1 9.3 10.8 M11.4 9.8 L9.3 10.8 L9.1 8.5 M20.9 10.8 A3.6 3.6 0 1 0 14.7 10.8 M14.9 8.5 L14.7 10.8 L12.6 9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const antiFRev = `<path d="M9.6 10.8 A3.6 3.6 0 1 0 3.4 10.8 M3.6 8.5 L3.4 10.8 L1.3 9.8 M14.4 10.8 A3.6 3.6 0 1 1 20.6 10.8 M22.7 9.8 L20.6 10.8 L20.4 8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+    let body = cw;
+    if (base === 'R' || base === 'Rs') body = mult === 2 ? vert2 : (mult === 1 ? up : down);
+    else if (base === 'L') body = mult === 2 ? vert2 : (mult === 1 ? down : up);
+    else if (base === 'U' || base === 'Us') body = mult === 2 ? horiz2 : (mult === 1 ? left : right);
+    else if (base === 'D') body = mult === 2 ? horiz2 : (mult === 1 ? right : left);
+    else if (base === 'F' || base === 'Fs') body = mult === 2 ? rot180 : (mult === 1 ? cw : ccw);
+    else if (base === 'B') body = mult === 2 ? rot180 : (mult === 1 ? ccw : cw);
+    else if (base === 'Ra') body = mult === 2 ? vert2 : (mult === 1 ? antiV : antiVRev);
+    else if (base === 'Ua') body = mult === 2 ? horiz2 : (mult === 1 ? antiH : antiHRev);
+    else if (base === 'Fa') body = mult === 2 ? rot180 : (mult === 1 ? antiF : antiFRev);
+
+    return `<svg class="move-arrow" viewBox="0 0 24 18" aria-hidden="true">${body}</svg>`;
+  }
+
+  /* =====================================================================
+   * 12. UI BINDINGS, CATALOG RENDERING & STAGE MANAGEMENT
+   * ===================================================================== */
+  const els = {
+    prevStageBtn: document.getElementById('prevStageBtn'),
+    nextStageBtn: document.getElementById('nextStageBtn'),
+    stageMenuBtn: document.getElementById('stageMenuBtn'),
+    navCounterText: document.getElementById('navCounterText'),
+    stageMenu: document.getElementById('stageMenu'),
+    stageBadge: document.getElementById('stageBadge'),
+    stageTitle: document.getElementById('stageTitle'),
+    progressPill: document.getElementById('progressPill'),
+    stageDesc: document.getElementById('stageDesc'),
+    goalCatalog: document.getElementById('goalCatalog'),
+    toastBanner: document.getElementById('toastBanner'),
+    toastText: document.getElementById('toastText'),
+    toastResetBtn: document.getElementById('toastResetBtn'),
+    toastNextBtn: document.getElementById('toastNextBtn'),
+    toastCloseBtn: document.getElementById('toastCloseBtn'),
+    frontViewBtn: document.getElementById('frontViewBtn'),
+    orbitBtn: document.getElementById('orbitBtn'),
+    selectModeBtn: document.getElementById('selectModeBtn'),
+    selectBar: document.getElementById('selectBar'),
+    selectTip: document.getElementById('selectTip'),
+    rawFormulaDisplay: document.getElementById('rawFormulaDisplay'),
+    reducedFormulaDisplay: document.getElementById('reducedFormulaDisplay'),
+    rawCountBadge: document.getElementById('rawCountBadge'),
+    reducedCountBadge: document.getElementById('reducedCountBadge'),
+    repeatBtn: document.getElementById('repeatBtn'),
+    undoBtn: document.getElementById('undoBtn'),
+    resetBtn: document.getElementById('resetBtn'),
+    formulaToggleBtn: document.getElementById('formulaToggleBtn'),
+    formulaDrawer: document.getElementById('formulaDrawer'),
+    formulaInput: document.getElementById('formulaInput'),
+    runFormulaBtn: document.getElementById('runFormulaBtn'),
+    inputError: document.getElementById('inputError'),
+    moveGrid: document.getElementById('moveGrid'),
+    pngBtn: document.getElementById('pngBtn'),
+    helpBtn: document.getElementById('helpBtn'),
+    helpModal: document.getElementById('helpModal'),
+    closeHelpBtn: document.getElementById('closeHelpBtn'),
+    startExploreBtn: document.getElementById('startExploreBtn'),
+    goalModal: document.getElementById('goalModal'),
+    goalModalTitleText: document.getElementById('goalModalTitleText'),
+    goalModalDesc: document.getElementById('goalModalDesc'),
+    goalModalNote: document.getElementById('goalModalNote'),
+    goalHintBox: document.getElementById('goalHintBox'),
+    goalHintBtn: document.getElementById('goalHintBtn'),
+    discoveredBox: document.getElementById('discoveredBox'),
+    discoveredBoxTitle: document.getElementById('discoveredBoxTitle'),
+    discoveredFormula: document.getElementById('discoveredFormula'),
+    replayFormulaBtn: document.getElementById('replayFormulaBtn'),
+    goalSpinToggleBtn: document.getElementById('goalSpinToggleBtn'),
+    closeGoalModalBtn: document.getElementById('closeGoalModalBtn'),
+    goalModalOkBtn: document.getElementById('goalModalOkBtn'),
+  };
+
+  function currentStage() {
+    return STAGES[state.stageIndex];
+  }
+
+  function getAllowedMoveSet() {
+    return new Set(STAGE_BUTTONS[currentStage().buttonSet].moves);
+  }
+
+  function getStageDiscoveryCount(st) {
+    let found = 0;
+    for (const g of st.goals) {
+      if (state.catalog[`${st.id}:${g.id}`]) found++;
+    }
+    return found;
+  }
+
+  function disarmClearButton() {
+    state.clearArmed = false;
+    if (state.clearArmTimer) {
+      clearTimeout(state.clearArmTimer);
+      state.clearArmTimer = null;
+    }
+  }
+
+  function renderStageMenu() {
+    disarmClearButton();
+    els.stageMenu.innerHTML = '';
+    STAGES.forEach((st, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'menu-item' + (idx === state.stageIndex ? ' active' : '');
+
+      let badgeHTML = '';
+      if (st.sandbox) {
+        badgeHTML = `<span class="menu-badge">자유</span>`;
+      } else {
+        const found = getStageDiscoveryCount(st);
+        const total = st.goals.length;
+        const done = found === total;
+        badgeHTML = `<span class="menu-badge${done ? ' done' : ''}">${done ? '✓ 완료' : `${found} / ${total}`}</span>`;
+      }
+
+      const goalNames = st.goals.map(g => g.label).join(' · ');
+      btn.innerHTML = `
+        <div>
+          <div>${st.badge} · ${st.title}</div>
+          ${goalNames ? `<span class="menu-item-sub">${goalNames}</span>` : `<span class="menu-item-sub">기본 6면 · 수식 입력</span>`}
+        </div>
+        ${badgeHTML}
+      `;
+      btn.addEventListener('click', () => {
+        closeStageMenu();
+        loadStage(idx);
+      });
+      els.stageMenu.appendChild(btn);
+    });
+
+    const div = document.createElement('div');
+    div.className = 'menu-divider';
+    els.stageMenu.appendChild(div);
+
+    // Inline 2-step confirmation (100% safe in KakaoTalk / in-app browsers!)
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'menu-clear-btn';
+    clearBtn.textContent = '🗑️ 발견 기록 모두 비우기';
+    clearBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (Object.keys(state.catalog).length === 0) {
+        closeStageMenu();
+        return;
+      }
+      if (!state.clearArmed) {
+        state.clearArmed = true;
+        clearBtn.classList.add('arming');
+        clearBtn.textContent = '⚠️ 한 번 더 누르면 모두 지워져요!';
+        state.clearArmTimer = setTimeout(() => {
+          state.clearArmed = false;
+          clearBtn.classList.remove('arming');
+          clearBtn.textContent = '🗑️ 발견 기록 모두 비우기';
+        }, 4000);
+      } else {
+        disarmClearButton();
+        state.catalog = {};
+        saveCatalogToStorage(state.catalog);
+        renderGoalCatalog();
+        closeStageMenu();
+      }
+    });
+    els.stageMenu.appendChild(clearBtn);
+  }
+
+  function closeStageMenu() {
+    disarmClearButton();
+    els.stageMenu.classList.remove('open');
+    els.stageMenuBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  els.stageMenuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = els.stageMenu.classList.toggle('open');
+    els.stageMenuBtn.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) renderStageMenu();
+    else disarmClearButton();
+  });
+  document.addEventListener('click', (e) => {
+    if (!els.stageMenu.contains(e.target) && e.target !== els.stageMenuBtn) {
+      closeStageMenu();
+    }
+  });
+
+  function renderGoalCatalog(justFoundGoalId = null) {
+    const st = currentStage();
+    if (st.sandbox || st.goals.length === 0) {
+      els.goalCatalog.className = 'goal-catalog hidden';
+      els.goalCatalog.innerHTML = '';
+      els.progressPill.style.display = 'none';
+      return;
+    }
+
+    const found = getStageDiscoveryCount(st);
+    const total = st.goals.length;
+    els.progressPill.style.display = 'inline-block';
+    els.progressPill.textContent = total === 1
+      ? (found === 1 ? '✓ 발견 완료' : '발견 0 / 1')
+      : `발견 ${found} / ${total}`;
+    els.progressPill.classList.toggle('all-done', found === total);
+
+    els.goalCatalog.className = 'goal-catalog' + (total === 1 ? ' single' : '');
+    els.goalCatalog.innerHTML = '';
+
+    const canvasRefs = [];
+    for (const g of st.goals) {
+      const key = `${st.id}:${g.id}`;
+      const record = state.catalog[key] || null;
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'goal-tile' + (record ? ' discovered' : '') + (justFoundGoalId === g.id ? ' just-found' : '');
+      tile.title = record
+        ? `${g.fullName} (발견 완료 · 눌러서 다시 보기)`
+        : `${g.fullName} (눌러서 크게 보기 · 힌트)`;
+
+      const c = document.createElement('canvas');
+      const status = document.createElement('span');
+      status.className = 'goal-tile-status';
+      status.textContent = record ? '✓' : '🔍';
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'goal-tile-text';
+      const lbl = document.createElement('span');
+      lbl.className = 'goal-tile-label';
+      lbl.textContent = g.label;
+      textWrap.appendChild(lbl);
+
+      if (record) {
+        const sub = document.createElement('span');
+        sub.className = 'goal-tile-sub moves-tag';
+        sub.textContent = `${record.reducedLen}번 발견`;
+        textWrap.appendChild(sub);
+      } else if (g.ghostDisplaced) {
+        const sub = document.createElement('span');
+        sub.className = 'goal-tile-sub';
+        sub.textContent = '4개만 바꾸기';
+        textWrap.appendChild(sub);
+      }
+
+      tile.appendChild(status);
+      tile.appendChild(c);
+      tile.appendChild(textWrap);
+      tile.addEventListener('click', () => openGoalModal(st.id, g));
+      els.goalCatalog.appendChild(tile);
+      canvasRefs.push({ canvas: c, key });
+    }
+
+    requestAnimationFrame(() => {
+      for (const { canvas: mc, key } of canvasRefs) {
+        const model = GOAL_MODELS.get(key);
+        if (!model) continue;
+        if (syncCanvasResolution(mc)) {
+          const mctx = mc.getContext('2d');
+          renderCubeStateToContext(mctx, mc.width, mc.height, model.cubies, DEFAULT_QUAT, {
+            selectedIds: model.highlightIds,
+            scaleFactor: 0.172,
+            collectHits: false,
+          });
+        }
+      }
+    });
+  }
+
+  function updateFrontButtonUI() {
+    els.frontViewBtn.classList.toggle('pulse', !isAtFrontView() && !state.orbiting);
+  }
+
+  function updateOrbitButtonUI() {
+    els.orbitBtn.classList.toggle('active', state.orbiting);
+    els.orbitBtn.textContent = state.orbiting ? '⏹ 멈추기' : '🔄 둘러보기';
+  }
+
+  function updateSelectTipUI() {
+    const n = state.selectedIds.size;
+    els.selectTip.textContent = n === 0
+      ? '큐브 조각을 눌러 골라 볼 수 있어요'
+      : `고른 조각 ${n}개 (나머지는 반투명)`;
+  }
+
+  function hideToast() {
+    els.toastBanner.classList.remove('show', 'info');
+  }
+
+  function showToast(text, { isInfo = false, showReset = false, showNext = false } = {}) {
+    els.toastText.innerHTML = text;
+    els.toastBanner.classList.toggle('info', isInfo);
+    els.toastResetBtn.style.display = showReset ? 'inline-block' : 'none';
+    els.toastNextBtn.style.display = (showNext && state.stageIndex < STAGES.length - 1) ? 'inline-block' : 'none';
+    els.toastBanner.classList.add('show');
+  }
+
+  function showInputError(msg) {
+    if (!msg) {
+      els.inputError.classList.remove('show');
+      els.inputError.textContent = '';
+    } else {
+      els.inputError.textContent = msg;
+      els.inputError.classList.add('show');
+    }
+  }
+
+  function updateActionButtonsUI() {
+    const planned = getEffectivePlannedHistory();
+    const hasAny = planned.length > 0;
+    els.undoBtn.disabled = !hasAny;
+    els.repeatBtn.disabled = !hasAny;
+    els.repeatBtn.textContent = (state.repeatUnit && state.repeatCount >= 2)
+      ? `🔁 반복 (×${state.repeatCount})`
+      : '🔁 반복';
+  }
+
+  function updateFormulaUI() {
+    const h = state.history;
+    els.rawCountBadge.textContent = `${h.length}번`;
+    if (h.length === 0) {
+      els.rawFormulaDisplay.innerHTML = `<span class="empty">아래 버튼을 눌러 봐요!</span>`;
+    } else {
+      els.rawFormulaDisplay.innerHTML = h.map(formatMoveHTML).join(' ');
+      els.rawFormulaDisplay.scrollTop = els.rawFormulaDisplay.scrollHeight;
+    }
+
+    const solvedNow = isCubeCompletelySolved(state.cubies);
+    const alg = buildAlgebraicReducedDisplay(h, state.repeatUnit, solvedNow);
+
+    if (h.length === 0) {
+      els.reducedCountBadge.textContent = '처음 모양';
+      els.reducedFormulaDisplay.innerHTML = `<span class="empty">처음 모양 (I)</span>`;
+    } else {
+      els.reducedCountBadge.textContent = alg.isIdentity ? '처음 모양!' : `${alg.reducedLen}번`;
+      els.reducedFormulaDisplay.innerHTML = alg.html;
+      els.reducedFormulaDisplay.scrollTop = els.reducedFormulaDisplay.scrollHeight;
+    }
+
+    updateActionButtonsUI();
+  }
+
+  function checkStageGoals() {
+    const st = currentStage();
+    const solvedNow = isCubeCompletelySolved(state.cubies);
+
+    if (st.sandbox) {
+      if (state.history.length > 0 && solvedNow) {
+        const order = detectRepeatOrder(state.history, state.repeatUnit);
+        const orderNote = order ? ` (${order}번 만에 돌아왔어요!)` : '';
+        showToast(`✨ 처음 모양!${orderNote}`, { isInfo: true, showReset: false, showNext: false });
+      } else {
+        hideToast();
+      }
+      return;
+    }
+
+    const alg = buildAlgebraicReducedDisplay(state.history, state.repeatUnit, solvedNow);
+    let matchedGoal = null;
+    for (const g of st.goals) {
+      if (g.check(state.cubies)) {
+        matchedGoal = g;
+        break;
+      }
+    }
+
+    if (matchedGoal) {
+      state.hasDiscoveredInRun = true;
+      const key = `${st.id}:${matchedGoal.id}`;
+      const prev = state.catalog[key];
+      const formulaHTML = alg.html || state.history.map(formatMoveHTML).join(' ');
+      const movesToSave = alg.reducedTokens && alg.reducedTokens.length > 0
+        ? alg.reducedTokens.slice()
+        : state.history.slice();
+      const len = Math.max(1, alg.reducedLen);
+
+      let toastMsg = '';
+      if (!prev) {
+        state.catalog[key] = { formulaHTML, reducedLen: len, moves: movesToSave };
+        saveCatalogToStorage(state.catalog);
+        renderGoalCatalog(matchedGoal.id);
+        toastMsg = `🎉 [${matchedGoal.label}] 찾았어요!`;
+      } else if (len < prev.reducedLen) {
+        const oldLen = prev.reducedLen;
+        state.catalog[key] = { formulaHTML, reducedLen: len, moves: movesToSave };
+        saveCatalogToStorage(state.catalog);
+        renderGoalCatalog(matchedGoal.id);
+        toastMsg = `✨ [${matchedGoal.label}] 더 짧게 찾았어요! (${oldLen}번 → ${len}번)`;
+      } else {
+        toastMsg = `🎉 [${matchedGoal.label}] 완성했어요!`;
+      }
+
+      const allDone = getStageDiscoveryCount(st) === st.goals.length;
+      showToast(toastMsg, {
+        isInfo: false,
+        showReset: st.goals.length > 1 && !allDone,
+        showNext: allDone,
+      });
+      return;
+    }
+
+    // Celebrate returning to Identity I (using accurate actual-history order detection!)
+    if (state.history.length > 0 && solvedNow) {
+      const order = detectRepeatOrder(state.history, state.repeatUnit);
+      if (order || state.hasDiscoveredInRun) {
+        const orderNote = order ? ` (${order}번 만에 돌아왔어요!)` : '';
+        const allDone = getStageDiscoveryCount(st) === st.goals.length;
+        showToast(`✨ 처음 모양!${orderNote}`, { isInfo: true, showReset: false, showNext: allDone });
+      }
+    }
+  }
+
+  function renderMoveButtons() {
+    const cfg = STAGE_BUTTONS[currentStage().buttonSet];
+    els.moveGrid.className = `move-grid ${cfg.colsClass}`;
+    els.moveGrid.innerHTML = '';
+
+    cfg.moves.forEach((tok) => {
+      const { base, mult } = parseMoveToken(tok);
+      const btn = document.createElement('button');
+      btn.className = 'move-btn' + (mult === -1 ? ' inv-btn' : '');
+      btn.type = 'button';
+      btn.innerHTML = `
+        <div class="move-btn-top">
+          <span class="color-dot" style="background:${MOVE_REF_COLOR[base]}"></span>
+          <span class="move-label">${formatMoveHTML(tok)}</span>
+        </div>
+        ${moveArrowSVG(tok)}
+      `;
+      btn.addEventListener('click', () => {
+        showInputError('');
+        state.repeatUnit = null;
+        state.repeatCount = 1;
+        enqueueMoves([tok], true);
+      });
+      els.moveGrid.appendChild(btn);
+    });
+  }
+
+  function resetCubeOnly() {
+    state.moveQueue = [];
+    state.activeAnim = null;
+    state.cubies = createSolvedCubies();
+    state.history = [];
+    state.repeatUnit = null;
+    state.repeatCount = 1;
+    state.hasDiscoveredInRun = false;
+    showInputError('');
+    hideToast();
+    updateFormulaUI();
+  }
+
+  function setFormulaDrawerOpen(open) {
+    state.formulaDrawerOpen = Boolean(open);
+    els.formulaToggleBtn.classList.toggle('active', state.formulaDrawerOpen);
+    els.formulaDrawer.classList.toggle('open', state.formulaDrawerOpen);
+    if (state.formulaDrawerOpen) {
+      setTimeout(() => els.formulaInput.focus(), 40);
+    } else {
+      showInputError('');
+    }
+  }
+
+  function loadStage(index, { updateURL = true } = {}) {
+    const clamped = Math.max(0, Math.min(STAGES.length - 1, index));
+    state.stageIndex = clamped;
+    const st = currentStage();
+
+    state.selectedIds.clear();
+    updateSelectTipUI();
+    resetCubeOnly();
+    triggerReturnToFront();
+
+    els.navCounterText.textContent = `${st.id} / ${STAGES.length}`;
+    els.prevStageBtn.disabled = clamped === 0;
+    els.nextStageBtn.disabled = clamped === STAGES.length - 1;
+
+    els.stageBadge.textContent = st.badge;
+    els.stageTitle.textContent = st.title;
+    els.stageDesc.textContent = st.desc;
+
+    els.formulaToggleBtn.classList.toggle('visible', Boolean(st.sandbox));
+    setFormulaDrawerOpen(false);
+
+    renderGoalCatalog();
+    renderMoveButtons();
+
+    if (updateURL) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('mission');
+        url.searchParams.set('stage', String(st.id));
+        window.history.replaceState(null, '', url.toString());
+      } catch (_) {}
+    }
+  }
+
+  /* ── Goal 3D Inspector Modal (1-Stage Hint + Replay My Formula) ── */
+  function openGoalModal(stageId, goal) {
+    state.goalModalOpen = true;
+    state.goalModalStageId = stageId;
+    state.goalModalGoal = goal;
+    state.goalModalQuat = DEFAULT_QUAT.slice();
+    state.goalModalSpin = true;
+
+    els.goalModalTitleText.textContent = goal.fullName;
+    els.goalModalDesc.textContent = goal.desc;
+    els.goalModalNote.classList.toggle('show', Boolean(goal.ghostDisplaced));
+
+    // Reset 1-stage hint box to closed on open
+    els.goalHintBox.textContent = `💡 ${goal.hint}`;
+    els.goalHintBox.classList.remove('open');
+
+    const record = state.catalog[`${stageId}:${goal.id}`];
+    if (record) {
+      els.discoveredBox.classList.add('show');
+      els.discoveredBoxTitle.textContent = `✓ 내가 찾은 방법 (${record.reducedLen}번)`;
+      els.discoveredFormula.innerHTML = record.formulaHTML;
+      els.replayFormulaBtn.style.display = (record.moves && record.moves.length > 0) ? 'inline-flex' : 'none';
+    } else {
+      els.discoveredBox.classList.remove('show');
+    }
+
+    els.goalSpinToggleBtn.textContent = '⏸ 멈추기';
+    els.goalModal.classList.add('open');
+  }
+
+  function closeGoalModal() {
+    state.goalModalOpen = false;
+    els.goalModal.classList.remove('open');
+  }
+
+  els.goalHintBtn.addEventListener('click', () => {
+    els.goalHintBox.classList.toggle('open');
+  });
+
+  els.replayFormulaBtn.addEventListener('click', () => {
+    if (!state.goalModalGoal) return;
+    const record = state.catalog[`${state.goalModalStageId}:${state.goalModalGoal.id}`];
+    if (!record || !record.moves || record.moves.length === 0) return;
+    closeGoalModal();
+    resetCubeOnly();
+    enqueueMoves(record.moves.slice(), true, { isReplay: true });
+  });
+
+  els.closeGoalModalBtn.addEventListener('click', closeGoalModal);
+  els.goalModalOkBtn.addEventListener('click', closeGoalModal);
+  els.goalModal.addEventListener('click', (e) => {
+    if (e.target === els.goalModal) closeGoalModal();
+  });
+  els.goalSpinToggleBtn.addEventListener('click', () => {
+    state.goalModalSpin = !state.goalModalSpin;
+    els.goalSpinToggleBtn.textContent = state.goalModalSpin ? '⏸ 멈추기' : '▶ 돌리기';
+  });
+
+  /* ── Standard Action Handlers ── */
+  function handleRepeatAction() {
+    const planned = getEffectivePlannedHistory();
+    if (planned.length === 0) return;
+    showInputError('');
+    if (!state.repeatUnit) {
+      state.repeatUnit = planned.slice();
+      state.repeatCount = 1;
+    }
+    if (planned.length + state.repeatUnit.length > 240) return;
+    state.repeatCount += 1;
+    enqueueMoves(state.repeatUnit.slice(), true);
+  }
+
+  function handleUndoAction() {
+    showInputError('');
+    for (let i = state.moveQueue.length - 1; i >= 0; i--) {
+      if (state.moveQueue[i].recordHistory) {
+        state.moveQueue.splice(i, 1);
+        state.repeatUnit = null;
+        state.repeatCount = 1;
+        updateActionButtonsUI();
+        return;
+      }
+    }
+    if (state.activeAnim) {
+      finishActiveMove();
+    }
+    if (state.history.length === 0) return;
+    const last = state.history.pop();
+    state.repeatUnit = null;
+    state.repeatCount = 1;
+    hideToast();
+    updateFormulaUI();
+    enqueueMoves([invertMoveToken(last)], false);
+  }
+
+  els.prevStageBtn.addEventListener('click', () => loadStage(state.stageIndex - 1));
+  els.nextStageBtn.addEventListener('click', () => loadStage(state.stageIndex + 1));
+  els.toastNextBtn.addEventListener('click', () => loadStage(state.stageIndex + 1));
+  els.toastResetBtn.addEventListener('click', () => resetCubeOnly());
+  els.toastCloseBtn.addEventListener('click', () => hideToast());
+
+  els.frontViewBtn.addEventListener('click', () => triggerReturnToFront());
+  els.orbitBtn.addEventListener('click', () => {
+    if (state.orbiting) {
+      state.orbiting = false;
+      state.orbitAccum = 0;
+      state.lastViewInteractTime = performance.now();
+    } else {
+      state.returningToFront = false;
+      state.orbitAccum = 0;
+      state.orbiting = true;
+    }
+    updateOrbitButtonUI();
+  });
+
+  els.selectModeBtn.addEventListener('click', () => {
+    state.selectMode = !state.selectMode;
+    els.selectModeBtn.classList.toggle('active', state.selectMode);
+    els.selectBar.classList.toggle('open', state.selectMode);
+    canvas.classList.toggle('select-mode', state.selectMode);
+    state.lastViewInteractTime = performance.now();
+    updateSelectTipUI();
+  });
+
+  document.querySelectorAll('.chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = btn.dataset.preset;
+      state.selectedIds.clear();
+      if (preset === 'center' || preset === 'edge' || preset === 'corner') {
+        for (const c of state.cubies) {
+          if (c.type === preset) state.selectedIds.add(c.id);
+        }
+      }
+      updateSelectTipUI();
+    });
+  });
+
+  // Stage 6 Formula Drawer
+  els.formulaToggleBtn.addEventListener('click', () => {
+    setFormulaDrawerOpen(!state.formulaDrawerOpen);
+  });
+
+  function executeInputFormula() {
+    showInputError('');
+    const parsed = parseFormulaString(els.formulaInput.value, getAllowedMoveSet());
+    if (parsed.error) {
+      showInputError(parsed.error);
+      return;
+    }
+    state.repeatUnit = null;
+    state.repeatCount = 1;
+    enqueueMoves(parsed.moves, true);
+    els.formulaInput.value = '';
+  }
+  els.runFormulaBtn.addEventListener('click', executeInputFormula);
+  els.formulaInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') executeInputFormula();
+  });
+
+  els.repeatBtn.addEventListener('click', handleRepeatAction);
+  els.undoBtn.addEventListener('click', handleUndoAction);
+  els.resetBtn.addEventListener('click', () => resetCubeOnly());
+
+  // PC Keyboard Shortcuts: Space = Repeat, Backspace = Undo, Esc = Close Modal/Menu or Reset
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (e.key === 'Escape') {
+      if (state.goalModalOpen) { closeGoalModal(); return; }
+      if (els.helpModal.classList.contains('open')) { closeHelp(); return; }
+      if (els.stageMenu.classList.contains('open')) { closeStageMenu(); return; }
+      e.preventDefault();
+      resetCubeOnly();
+      return;
+    }
+
+    if (state.goalModalOpen || els.helpModal.classList.contains('open')) return;
+
+    if (e.code === 'Space' || e.key === ' ') {
+      e.preventDefault();
+      handleRepeatAction();
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      handleUndoAction();
+    }
+  });
+
+  // High-Res 2000×2000 Transparent PNG Export (Inside ? Modal for Teacher/Book Use)
+  let pngFeedbackTimer = null;
+  els.pngBtn.addEventListener('click', () => {
+    const off = document.createElement('canvas');
+    off.width = 2000;
+    off.height = 2000;
+    const octx = off.getContext('2d');
+    renderCubeStateToContext(octx, 2000, 2000, state.cubies, state.quat, {
+      selectedIds: state.selectedIds,
+      scaleFactor: 0.165,
+      collectHits: false,
+    });
+    const a = document.createElement('a');
+    a.download = `rubiks_math_stage${currentStage().id}_2000px.png`;
+    a.href = off.toDataURL('image/png');
+    a.click();
+    els.pngBtn.textContent = '✓ 저장됨!';
+    if (pngFeedbackTimer) clearTimeout(pngFeedbackTimer);
+    pngFeedbackTimer = setTimeout(() => {
+      els.pngBtn.textContent = '📷 PNG 저장';
+    }, 1500);
+  });
+
+  // Help Modal (Opened on demand via ? button — No first-visit popup!)
+  function openHelp() { els.helpModal.classList.add('open'); }
+  function closeHelp() { els.helpModal.classList.remove('open'); }
+  els.helpBtn.addEventListener('click', openHelp);
+  els.closeHelpBtn.addEventListener('click', closeHelp);
+  els.startExploreBtn.addEventListener('click', closeHelp);
+  els.helpModal.addEventListener('click', (e) => {
+    if (e.target === els.helpModal) closeHelp();
+  });
+
+  window.addEventListener('resize', () => {
+    renderGoalCatalog();
+  });
+
+  /* =====================================================================
+   * 13. INITIALIZATION (?stage=1..6 + Backward-Compatible ?mission=1..11)
+   * ===================================================================== */
+  let initIdx = 0;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const sParam = parseInt(params.get('stage'), 10);
+    const mParam = parseInt(params.get('mission'), 10);
+    if (sParam >= 1 && sParam <= STAGES.length) {
+      initIdx = sParam - 1;
+    } else if (mParam >= 1 && mParam <= 11) {
+      const legacyMap = [0, 1, 1, 1, 2, 3, 3, 3, 3, 4, 5];
+      initIdx = legacyMap[mParam - 1] || 0;
+    }
+  } catch (_) {}
+
+  loadStage(initIdx, { updateURL: false });
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
