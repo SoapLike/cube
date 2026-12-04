@@ -175,6 +175,21 @@
     background: var(--border);
     margin: 6px 4px;
   }
+  .menu-link-btn {
+    display: block;
+    width: 100%;
+    text-decoration: none;
+    text-align: center;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    transition: background 0.14s ease;
+  }
+  .menu-link-btn:hover { background: #dbeafe; }
   .menu-clear-btn {
     width: 100%;
     border: 1px solid transparent;
@@ -213,6 +228,7 @@
     gap: 4px;
     transition: all 0.14s ease;
     white-space: nowrap;
+    text-decoration: none;
   }
   .icon-btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--border-strong); }
   .icon-btn:active:not(:disabled) { transform: scale(0.97); }
@@ -562,12 +578,12 @@
     border-radius: 999px;
   }
 
-  /* Floating Viewport Controls */
+  /* Floating Viewport Controls (Aligned with solve.html: Motion Left / Visual & Front Right) */
   .viewport-controls {
     position: absolute;
     bottom: 7px;
-    left: 9px;
-    right: 9px;
+    left: 8px;
+    right: 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -578,26 +594,27 @@
   .pill-group {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     pointer-events: auto;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
   .vp-btn {
     height: 30px;
-    padding: 0 10px;
+    padding: 0 9px;
     border-radius: 999px;
     border: 1.5px solid var(--border-strong);
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(6px);
     color: var(--text);
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 11.5px;
+    font-weight: 800;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-    transition: all 0.15s ease;
+    transition: all 0.14s ease;
+    white-space: nowrap;
   }
   .vp-btn:hover { background: #fff; border-color: var(--primary); }
   .vp-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -611,6 +628,9 @@
     0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); }
     70% { box-shadow: 0 0 0 7px rgba(37, 99, 235, 0); }
     100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+  }
+  @media (max-width: 520px) {
+    .vp-btn { height: 28px; padding: 0 7px; font-size: 11px; }
   }
 
   /* ── Formula & Clean Action Panel (2-Col Even on Mobile -> Zero Scroll!) ── */
@@ -1064,7 +1084,8 @@
     </div>
 
     <div class="top-actions">
-      <button class="icon-btn" id="helpBtn" title="놀이 방법 보기">?</button>
+      <a class="icon-btn" href="solve.html" title="6장 큐브 수학 맞추기로 이동">6장</a>
+      <button class="icon-btn" id="helpBtn" title="놀이 방법 · PNG 저장">?</button>
     </div>
   </header>
 
@@ -1105,14 +1126,14 @@
         </div>
       </div>
 
-      <!-- Floating Viewport Controls -->
+      <!-- Floating Viewport Controls (Aligned with solve.html) -->
       <div class="viewport-controls">
         <div class="pill-group">
-          <button class="vp-btn" id="frontViewBtn">🎯 정면 보기</button>
-          <button class="vp-btn" id="orbitBtn">🔄 둘러보기</button>
+          <button class="vp-btn" id="orbitBtn" title="큐브를 천천히 한 바퀴 돌려 살펴봐요">🔄 둘러보기</button>
         </div>
         <div class="pill-group">
-          <button class="vp-btn" id="selectModeBtn">👁️ 관찰 조각 선택</button>
+          <button class="vp-btn" id="selectModeBtn" title="원하는 조각만 선명하게 골라 볼 수 있어요">👁️ 관찰 조각 선택</button>
+          <button class="vp-btn" id="frontViewBtn" title="드래그한 시점을 정면으로 되돌리기">🎯 정면</button>
         </div>
       </div>
     </div>
@@ -1139,15 +1160,15 @@
 
     <div class="formula-action-row">
       <button class="exp-btn repeat-btn" id="repeatBtn" disabled title="지금까지 누른 순서를 한 번 더 반복 (Space)">🔁 반복</button>
+      <button class="exp-btn formula-toggle-btn" id="formulaToggleBtn" title="수식 직접 입력창 열기/닫기">⌨️ 수식 입력</button>
       <button class="exp-btn" id="undoBtn" disabled title="방금 누른 것 취소 (Backspace)">↩ 취소</button>
       <button class="exp-btn reset-btn" id="resetBtn" title="처음 모양으로 되돌리기 (Esc)">↺ 초기화</button>
-      <button class="exp-btn formula-toggle-btn" id="formulaToggleBtn" title="수식 직접 입력창 열기/닫기">⌨️ 수식 입력</button>
     </div>
 
     <!-- Collapsible 1-Line Formula Drawer (Stage 6 Only) -->
     <div class="formula-drawer" id="formulaDrawer">
       <div class="formula-drawer-row">
-        <input type="text" class="formula-input" id="formulaInput" placeholder="수식 입력 (예: (F2 R2)3, (R U R' U')3, F R F' R')" autocomplete="off" spellcheck="false" />
+        <input type="text" class="formula-input" id="formulaInput" placeholder="수식 입력 (예: (R2 U2)3, (R U R' U')3, F R F' R')" autocomplete="off" spellcheck="false" />
         <button class="icon-btn primary" id="runFormulaBtn" style="height:35px;padding:0 14px;">실행</button>
       </div>
       <div class="input-error" id="inputError"></div>
@@ -1620,7 +1641,7 @@
   const STAGE_BUTTONS = {
     sliceSq:   { colsClass: 'cols-3',   moves: ['Us2', 'Fs2', 'Rs2'] },
     slice:     { colsClass: 'cols-2x3', moves: ['Us', 'Fs', 'Rs', "Us'", "Fs'", "Rs'"] },
-    twoSq:     { colsClass: 'cols-2',   moves: ['F2', 'R2'] },
+    twoSq:     { colsClass: 'cols-2',   moves: ['U2', 'R2'] },
     antislice: { colsClass: 'cols-2x3', moves: ['Ua', 'Fa', 'Ra', "Ua'", "Fa'", "Ra'"] },
     twoGen:    { colsClass: 'cols-2x2', moves: ['U', 'R', "U'", "R'"] },
     sandbox:   { colsClass: 'cols-2x6', moves: ['L', 'U', 'D', 'F', 'B', 'R', "L'", "U'", "D'", "F'", "B'", "R'"] },
@@ -1701,7 +1722,7 @@
           fullName: '엣지 4개 바꾸기',
           desc: '표시된 엣지 4개만 서로 자리를 바꿔 봐요!',
           hint: "두 버튼을 번갈아 누르고 '반복'을 눌러 봐요!",
-          targetSeq: 'F2 R2 F2 R2 F2 R2',
+          targetSeq: 'R2 U2 R2 U2 R2 U2',
           ghostDisplaced: true,
           check: (cubies) => checkExactTwo2Cycles(cubies, 'edge'),
         },
@@ -2072,7 +2093,14 @@
       const raw = localStorage.getItem(STORAGE_CATALOG_KEY);
       if (raw) {
         const obj = JSON.parse(raw);
-        if (obj && typeof obj === 'object') return obj;
+        if (obj && typeof obj === 'object') {
+          const s3 = obj['3:edge2pair'];
+          if (s3 && Array.isArray(s3.moves) && s3.moves.some(m => !['U2', 'R2'].includes(m))) {
+            delete obj['3:edge2pair'];
+            localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(obj));
+          }
+          return obj;
+        }
       }
     } catch (_) {}
     return {};
@@ -2771,6 +2799,12 @@
     div.className = 'menu-divider';
     els.stageMenu.appendChild(div);
 
+    const link6 = document.createElement('a');
+    link6.className = 'menu-link-btn';
+    link6.href = 'solve.html';
+    link6.textContent = '▶ 6장 큐브 수학 맞추기로 이동';
+    els.stageMenu.appendChild(link6);
+
     // Inline 2-step confirmation (100% safe in KakaoTalk / in-app browsers!)
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
@@ -3305,13 +3339,22 @@
       return;
     }
 
-    if (state.goalModalOpen || els.helpModal.classList.contains('open')) return;
+    if (state.goalModalOpen || els.helpModal.classList.contains('open') || els.stageMenu.classList.contains('open')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+
+    const blurActiveBtn = () => {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    };
 
     if (e.code === 'Space' || e.key === ' ') {
       e.preventDefault();
+      blurActiveBtn();
       handleRepeatAction();
     } else if (e.key === 'Backspace') {
       e.preventDefault();
+      blurActiveBtn();
       handleUndoAction();
     }
   });
