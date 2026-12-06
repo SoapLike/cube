@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>큐브 수학 탐구 — 3D 군론 탐구 교구</title>
+<title>큐브 수학 탐구 — 2부 무늬 탐구실</title>
 <style>
   :root {
     --bg: #f3f6fb;
@@ -68,6 +68,7 @@
     gap: 6px;
     background: var(--surface);
     border: 1px solid var(--border);
+    border-top: 3.5px solid #2563eb;
     border-radius: var(--radius);
     padding: 6px 10px;
     box-shadow: var(--shadow-sm);
@@ -87,8 +88,19 @@
     white-space: nowrap;
   }
   .brand-logo { width: 24px; height: 24px; flex-shrink: 0; }
-  @media (max-width: 460px) {
-    .brand span { font-size: 13.5px; }
+  .icon-btn.part-link {
+    background: var(--success-soft);
+    color: var(--success);
+    border-color: var(--success-border);
+  }
+  .icon-btn.part-link:hover { background: #d1fae5; border-color: var(--success); }
+  @media (max-width: 480px) {
+    .topbar { padding: 5px 7px; gap: 4px; }
+    .brand { gap: 5px; }
+    .brand-logo { width: 20px; height: 20px; }
+    .brand span { font-size: 12.5px; }
+    .nav-counter-btn { padding: 0 7px; font-size: 12.5px; }
+    .icon-btn { padding: 0 7px; font-size: 11.5px; }
   }
 
   .stage-nav {
@@ -1084,7 +1096,7 @@
     </div>
 
     <div class="top-actions">
-      <a class="icon-btn" href="solve.html" title="6장 큐브 수학 맞추기로 이동">6장</a>
+      <a class="icon-btn part-link" href="solve.html" title="3부 큐브 수학 맞추기로 이동">3부 맞추기</a>
       <button class="icon-btn" id="helpBtn" title="놀이 방법 · PNG 저장">?</button>
     </div>
   </header>
@@ -1791,7 +1803,7 @@
           label: '코너 4개',
           fullName: '코너 4개 바꾸기',
           desc: '표시된 코너 4개만 서로 자리를 바꿔 봐요!',
-          hint: "U랑 R로 갔다가 거꾸로 온 뒤 '반복'을 눌러 봐요!",
+          hint: "R이랑 U로 갔다가 거꾸로 온 뒤 '반복'을 눌러 봐요!",
           targetSeq: "R U R' U' R U R' U' R U R' U'",
           ghostDisplaced: true,
           check: (cubies) => checkExactTwo2Cycles(cubies, 'corner'),
@@ -2009,7 +2021,7 @@
           let numStr = '';
           while (i < s.length && /[0-9]/.test(s[i])) numStr += s[i++];
           const n = parseInt(numStr, 10);
-          if (!n || n < 1 || n > 60) return { error: '괄호 뒤 숫자는 1~60 사이로 적어 주세요.' };
+          if (!n || n < 1 || n > 120) return { error: '괄호 뒤 숫자는 1~120 사이로 적어 주세요.' };
           tokens.push({ type: 'REP', value: n });
           continue;
         }
@@ -2074,7 +2086,7 @@
 
     const expanded = stack[0];
     if (expanded.length === 0) return { error: '돌릴 기호가 없어요.' };
-    if (expanded.length > 120) return { error: '한 번에 120번까지만 돌릴 수 있어요.' };
+    if (expanded.length > 240) return { error: '한 번에 240번까지만 돌릴 수 있어요.' };
 
     for (const m of expanded) {
       if (!isMoveAllowedInStage(m, allowedMovesSet)) {
@@ -2421,8 +2433,9 @@
     const isReplay = Boolean(opts.isReplay);
     if (!isAtFrontView() || state.orbiting) triggerReturnToFront();
     const fast = moves.length >= 6 || state.moveQueue.length >= 3;
+    const turbo = !isReplay && (moves.length >= 24 || state.moveQueue.length >= 24);
     for (const tok of moves) {
-      state.moveQueue.push({ tok, recordHistory, fast, isReplay });
+      state.moveQueue.push({ tok, recordHistory, fast, turbo, isReplay });
     }
     updateActionButtonsUI();
   }
@@ -2433,7 +2446,10 @@
     const layers = getMoveLayers(item.tok);
     if (!layers) return;
     const isDouble = item.tok.endsWith('2');
-    const baseDur = item.fast ? (isDouble ? 155 : 115) : (isDouble ? 230 : 160);
+    const isTurbo = item.turbo || (!item.isReplay && state.moveQueue.length >= 24);
+    const baseDur = isTurbo
+      ? (isDouble ? 60 : 45)
+      : (item.fast ? (isDouble ? 155 : 115) : (isDouble ? 230 : 160));
     state.activeAnim = {
       tok: item.tok,
       layers,
@@ -2802,7 +2818,7 @@
     const link6 = document.createElement('a');
     link6.className = 'menu-link-btn';
     link6.href = 'solve.html';
-    link6.textContent = '▶ 6장 큐브 수학 맞추기로 이동';
+    link6.textContent = '▶ 3부 큐브 수학 맞추기로 이동';
     els.stageMenu.appendChild(link6);
 
     // Inline 2-step confirmation (100% safe in KakaoTalk / in-app browsers!)
